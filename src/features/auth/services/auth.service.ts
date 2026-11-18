@@ -7,6 +7,9 @@ export interface AuthResponse {
   user: AuthUser;
   accessToken: string;
   refreshToken: string;
+  /** True right after an OAuth sign-up: the user goes through CreateProfile → Onboarding. */
+  isNewUser?: boolean;
+  mfaRequired?: boolean;
 }
 
 const OAUTH_ENDPOINTS: Record<OAuthProvider, string> = {

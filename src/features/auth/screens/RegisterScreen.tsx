@@ -10,6 +10,7 @@ import { AuthStackParamList } from '@/navigation/types';
 import { OAuthButton } from '../components/OAuthButton';
 import { StudaFlyLogo } from '../components/StudaFlyLogo';
 import { useOAuthLogin, useRegister } from '../hooks/useLogin';
+import { isGoogleSignInCancelled } from '../services/googleSignIn.service';
 import { OAuthProvider } from '../types/auth.types';
 import { getApiErrorMessage } from '@/core/api/errors';
 
@@ -31,7 +32,12 @@ export function RegisterScreen({ navigation }: Props) {
   const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
 
-  const { mutate: oauthLogin, isPending: oauthPending, error: oauthError } = useOAuthLogin();
+  const {
+    mutate: oauthLogin,
+    isPending: oauthPending,
+    variables: oauthProvider,
+    error: oauthError,
+  } = useOAuthLogin();
   const {
     mutate: register,
     isPending: registerPending,
@@ -42,6 +48,7 @@ export function RegisterScreen({ navigation }: Props) {
   const isAnyLoading = oauthPending || registerPending;
   const emailError = emailTouched ? validateEmail(email) : undefined;
   const isEmailValid = EMAIL_REGEX.test(email.trim());
+  const showOAuthError = oauthError && !isGoogleSignInCancelled(oauthError);
 
   const handleRegister = () => {
     setEmailTouched(true);
@@ -53,7 +60,11 @@ export function RegisterScreen({ navigation }: Props) {
   };
 
   const handleOAuth = (provider: OAuthProvider) => {
-    oauthLogin(provider);
+    oauthLogin(provider, {
+      onSuccess: ({ isNewUser }) => {
+        if (isNewUser) navigation.navigate('CreateProfile');
+      },
+    });
   };
 
   useEffect(() => {
@@ -81,12 +92,12 @@ export function RegisterScreen({ navigation }: Props) {
               key={provider}
               provider={provider}
               onPress={() => handleOAuth(provider)}
-              isLoading={oauthPending}
+              isLoading={oauthPending && oauthProvider === provider}
             />
           ))}
-          {oauthError ? (
+          {showOAuthError ? (
             <Text variant="caption" style={styles.oauthError}>
-              {getApiErrorMessage(oauthError, 'La connexion a échoué. Réessaie.')}
+              {getApiErrorMessage(oauthError)}
             </Text>
           ) : null}
         </View>

@@ -5,10 +5,11 @@ export type ApiUrlSource = 'app-config' | 'env' | 'metro-host' | 'localhost';
 interface Env {
   BASE_URL: string;
   BASE_URL_SOURCE: ApiUrlSource;
-  /** OAuth "Web application" client ID: audience of the ID token, must equal the backend GOOGLE_CLIENT_ID. */
+  /** "Web application" OAuth client: audience of the ID tokens checked by the backend. */
   GOOGLE_WEB_CLIENT_ID: string;
-  /** OAuth iOS client ID (its reversed form is the iosUrlScheme of app.json). */
+  /** "iOS" OAuth client (Android identifies the app by package name + SHA-1). */
   GOOGLE_IOS_CLIENT_ID: string;
+  WEB_URL: string;
 }
 
 const API_PORT = 8080;
@@ -36,7 +37,7 @@ const resolved = resolveApiUrl();
 export const env: Env = {
   BASE_URL: resolved.url,
   BASE_URL_SOURCE: resolved.source,
-  // Literal process.env.EXPO_PUBLIC_* accesses: Expo inlines them at build time.
   GOOGLE_WEB_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
   GOOGLE_IOS_CLIENT_ID: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
+  WEB_URL: process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:5173',
 };

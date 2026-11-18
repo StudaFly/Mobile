@@ -8,15 +8,22 @@ import { Button } from '@/design-system/components/actions/Button';
 import { TextInput } from '@/design-system/components/forms/TextInput';
 import { colors, radii, spacing } from '@/design-system/tokens';
 import { AuthStackParamList } from '@/navigation/types';
-import { userService } from '../services/user.service';
+import { useAuthStore, userService } from '@/features/auth';
 import { useReference } from '@/core/reference';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'CreateProfile'>;
 
+function splitName(name: string | undefined): [string, string] {
+  const [first = '', ...rest] = (name ?? '').trim().split(/\s+/);
+  return [first, rest.join(' ')];
+}
+
 export function CreateProfileScreen({ navigation }: Props) {
   const { avatarEmojis } = useReference();
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  // Name typed at sign-up, or given by Google.
+  const pendingName = useAuthStore((s) => s.pendingUser?.name);
+  const [firstName, setFirstName] = useState(() => splitName(pendingName)[0]);
+  const [lastName, setLastName] = useState(() => splitName(pendingName)[1]);
   const [phone, setPhone] = useState('');
   const [institution, setInstitution] = useState('');
   const [enableNotifications, setEnableNotifications] = useState(true);

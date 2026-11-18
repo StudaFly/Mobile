@@ -1,134 +1,150 @@
-import type { GoogleSignin as GoogleSigninType } from '@react-native-google-signin/google-signin';
+const mockGoogleSignin = {
+  configure: jest.fn(),
+  hasPlayServices: jest.fn(),
+  signIn: jest.fn(),
+  signOut: jest.fn(),
+};
 
-type Service = typeof import('../../../src/features/auth/services/googleSignIn.service').googleSignInService;
-type Sdk = jest.Mocked<typeof GoogleSigninType>;
+const mockSdkModule = {
+  GoogleSignin: mockGoogleSignin,
+  isCancelledResponse: (response: { type: string }) => response.type === 'cancelled',
+  isErrorWithCode: (err: unknown) => typeof err === 'object' && err !== null && 'code' in err,
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    IN_PROGRESS: 'IN_PROGRESS',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+  },
+};
+jest.mock('@react-native-google-signin/google-signin', () => mockSdkModule);
 
-function codedError(code: string): Error {
-  return Object.assign(new Error(code), { code });
+const mockEnv = { GOOGLE_WEB_CLIENT_ID: 'web-client-id', GOOGLE_IOS_CLIENT_ID: 'ios-client-id' };
+jest.mock('../../../src/core/config/env', () => ({ env: mockEnv }));
+
+type ServiceModule = typeof import('../../../src/features/auth/services/googleSignIn.service');
+
+// The service configures the SDK once: reload it for each test.
+function loadService(): ServiceModule {
+  let mod: ServiceModule | undefined;
+  jest.isolateModules(() => {
+    mod = jest.requireActual<ServiceModule>('../../../src/features/auth/services/googleSignIn.service');
+  });
+  return mod!;
 }
 
-function sdkMockFactory() {
-  return {
-    GoogleSignin: {
-      configure: jest.fn(),
-      hasPlayServices: jest.fn(() => Promise.resolve(true)),
-      hasPreviousSignIn: jest.fn(() => false),
-      signIn: jest.fn(() => Promise.resolve({ type: 'cancelled', data: null })),
-      signOut: jest.fn(() => Promise.resolve(null)),
-    },
-    isCancelledResponse: (response: { type: string }) => response.type === 'cancelled',
-    isErrorWithCode: (error: unknown) =>
-      error instanceof Error && typeof (error as Error & { code?: unknown }).code === 'string',
-    statusCodes: {
-      SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
-      IN_PROGRESS: 'IN_PROGRESS',
-      PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
-    },
-  };
-}
+const success = (idToken: string | null) => ({ type: 'success', data: { idToken, user: {} } });
 
-/**
- * Fresh module registry for each test: the service requires the SDK lazily (at call time),
- * so the service, its env and the SDK mock must all live in the same registry.
- */
-function load(
-  webClientId = 'web-client-id',
-  sdkFactory: () => unknown = sdkMockFactory,
-): { service: Service; sdk: Sdk } {
-  jest.resetModules();
-  jest.doMock('../../../src/core/config/env', () => ({
-    env: { GOOGLE_WEB_CLIENT_ID: webClientId, GOOGLE_IOS_CLIENT_ID: 'ios-client-id' },
-  }));
-  jest.doMock('@react-native-google-signin/google-signin', sdkFactory);
-  return {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    service: require('../../../src/features/auth/services/googleSignIn.service').googleSignInService,
-    // Not required when the factory throws (native module missing).
-    get sdk(): Sdk {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      return require('@react-native-google-signin/google-signin').GoogleSignin;
-    },
-  };
-}
-
-function success(idToken: string | null) {
-  return { type: 'success', data: { idToken } } as never;
-}
-
-describe('googleSignInService.getIdToken', () => {
-  it('configures the SDK with the web client ID (backend audience) and returns the ID token', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockResolvedValue(success('real-id-token'));
-
-    await expect(service.getIdToken()).resolves.toBe('real-id-token');
-    expect(sdk.configure).toHaveBeenCalledWith({ webClientId: 'web-client-id', iosClientId: 'ios-client-id' });
+describe('googleSignInService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockEnv.GOOGLE_WEB_CLIENT_ID = 'web-client-id';
+    mockEnv.GOOGLE_IOS_CLIENT_ID = 'ios-client-id';
+    mockGoogleSignin.hasPlayServices.mockResolvedValue(true);
+    mockGoogleSignin.signIn.mockResolvedValue(success('google-id-token'));
+    mockGoogleSignin.signOut.mockResolvedValue(null);
   });
 
-  it('configures the SDK only once', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockResolvedValue(success('t'));
+  it('configures the SDK once and returns the ID token', async () => {
+    const { googleSignInService } = loadService();
 
-    await service.getIdToken();
-    await service.getIdToken();
-    expect(sdk.configure).toHaveBeenCalledTimes(1);
+    await expect(googleSignInService.getIdToken()).resolves.toBe('google-id-token');
+    await googleSignInService.getIdToken();
+
+    expect(mockGoogleSignin.configure).toHaveBeenCalledTimes(1);
+    expect(mockGoogleSignin.configure).toHaveBeenCalledWith({
+      webClientId: 'web-client-id',
+      iosClientId: 'ios-client-id',
+    });
+    expect(mockGoogleSignin.hasPlayServices).toHaveBeenCalledWith({ showPlayServicesUpdateDialog: true });
   });
 
-  it('signs out a previous Google session so the account picker is shown', async () => {
-    const { service, sdk } = load();
-    sdk.hasPreviousSignIn.mockReturnValue(true);
-    sdk.signIn.mockResolvedValue(success('t'));
+  it('omits the iOS client ID when it is not set', async () => {
+    mockEnv.GOOGLE_IOS_CLIENT_ID = '';
+    const { googleSignInService } = loadService();
 
-    await service.getIdToken();
-    expect(sdk.signOut).toHaveBeenCalled();
+    await googleSignInService.getIdToken();
+
+    expect(mockGoogleSignin.configure).toHaveBeenCalledWith({
+      webClientId: 'web-client-id',
+      iosClientId: undefined,
+    });
   });
 
-  it('returns null when the user cancels', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockResolvedValue({ type: 'cancelled', data: null } as never);
-    await expect(service.getIdToken()).resolves.toBeNull();
+  it('fails fast when Google sign-in is not configured', async () => {
+    mockEnv.GOOGLE_WEB_CLIENT_ID = '';
+    const { googleSignInService } = loadService();
+
+    await expect(googleSignInService.getIdToken()).rejects.toThrow('a échoué');
+    expect(mockGoogleSignin.signIn).not.toHaveBeenCalled();
   });
 
-  it.each(['SIGN_IN_CANCELLED', 'IN_PROGRESS'])('returns null on %s', async (code) => {
-    const { service, sdk } = load();
-    sdk.signIn.mockRejectedValue(codedError(code));
-    await expect(service.getIdToken()).resolves.toBeNull();
+  it('reports a cancelled response as a cancellation', async () => {
+    mockGoogleSignin.signIn.mockResolvedValue({ type: 'cancelled', data: null });
+    const { googleSignInService, isGoogleSignInCancelled } = loadService();
+
+    const error = await googleSignInService.getIdToken().catch((err: unknown) => err);
+
+    expect(isGoogleSignInCancelled(error)).toBe(true);
   });
 
-  it('throws when Google returns no ID token', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockResolvedValue(success(null));
-    await expect(service.getIdToken()).rejects.toThrow('jeton d’identité');
+  it('reports the SIGN_IN_CANCELLED code as a cancellation', async () => {
+    mockGoogleSignin.signIn.mockRejectedValue({ code: 'SIGN_IN_CANCELLED' });
+    const { googleSignInService, isGoogleSignInCancelled } = loadService();
+
+    const error = await googleSignInService.getIdToken().catch((err: unknown) => err);
+
+    expect(isGoogleSignInCancelled(error)).toBe(true);
   });
 
-  it('explains missing Play Services', async () => {
-    const { service, sdk } = load();
-    sdk.hasPlayServices.mockRejectedValue(codedError('PLAY_SERVICES_NOT_AVAILABLE'));
-    await expect(service.getIdToken()).rejects.toThrow('Google Play');
+  it.each([
+    ['PLAY_SERVICES_NOT_AVAILABLE', 'services Google Play'],
+    ['IN_PROGRESS', 'déjà en cours'],
+    ['10', 'SHA-1'], // Android DEVELOPER_ERROR: package / SHA-1 not registered
+    ['SOMETHING_ELSE', 'a échoué'],
+  ])('turns the %s code into a readable error', async (code, message) => {
+    mockGoogleSignin.signIn.mockRejectedValue({ code });
+    const { googleSignInService, isGoogleSignInCancelled } = loadService();
+
+    const error = await googleSignInService.getIdToken().catch((err: unknown) => err);
+
+    expect(isGoogleSignInCancelled(error)).toBe(false);
+    expect((error as Error).message).toContain(message);
   });
 
-  it('explains an Android DEVELOPER_ERROR (SHA-1 / package not registered)', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockRejectedValue(codedError('10'));
-    await expect(service.getIdToken()).rejects.toThrow('SHA-1');
+  it('fails when Google returns no ID token', async () => {
+    mockGoogleSignin.signIn.mockResolvedValue(success(null));
+    const { googleSignInService } = loadService();
+
+    await expect(googleSignInService.getIdToken()).rejects.toThrow('a échoué');
   });
 
-  it('falls back to a generic message for other native errors', async () => {
-    const { service, sdk } = load();
-    sdk.signIn.mockRejectedValue(codedError('SOMETHING_ELSE'));
-    await expect(service.getIdToken()).rejects.toThrow('La connexion avec Google a échoué');
+  it('signs out only once the SDK has been used', async () => {
+    const { googleSignInService } = loadService();
+
+    await googleSignInService.signOut();
+    expect(mockGoogleSignin.signOut).not.toHaveBeenCalled();
+
+    await googleSignInService.getIdToken();
+    mockGoogleSignin.signOut.mockRejectedValue(new Error('not signed in'));
+    await expect(googleSignInService.signOut()).resolves.toBeUndefined();
+    expect(mockGoogleSignin.signOut).toHaveBeenCalledTimes(1);
   });
 
   it('does not crash when the native module is missing (Expo Go) and explains how to fix it', async () => {
-    const { service } = load('web-client-id', () => {
+    jest.doMock('@react-native-google-signin/google-signin', () => {
       throw new Error("TurboModuleRegistry.getEnforcing(...): 'RNGoogleSignin' could not be found.");
     });
+    // The SDK is required lazily (outside isolateModules): drop the cached mock first.
+    jest.resetModules();
+    try {
+      const { googleSignInService, isGoogleSignInCancelled } = loadService();
 
-    await expect(service.getIdToken()).rejects.toThrow('npx expo run:');
-  });
+      const error = await googleSignInService.getIdToken().catch((err: unknown) => err);
 
-  it('refuses to start when the web client ID is not configured', async () => {
-    const { service, sdk } = load('');
-    await expect(service.getIdToken()).rejects.toThrow('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID');
-    expect(sdk.signIn).not.toHaveBeenCalled();
+      expect(isGoogleSignInCancelled(error)).toBe(false);
+      expect((error as Error).message).toContain('npx expo run:');
+      await expect(googleSignInService.signOut()).resolves.toBeUndefined();
+    } finally {
+      jest.doMock('@react-native-google-signin/google-signin', () => mockSdkModule);
+    }
   });
 });

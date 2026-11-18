@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuthStore, clearLocalSession } from '@/features/auth';
-import { userService, type UpdateProfilePayload } from '../services/user.service';
+import { useAuthStore, clearLocalSession, userService, type UpdateProfilePayload } from '@/features/auth';
 
 export function useProfile() {
   const user = useAuthStore((s) => s.user);

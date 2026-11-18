@@ -121,6 +121,17 @@ Apple and Microsoft sign-in are not implemented by the backend yet: their button
 | `401 Invalid Google token` from the API | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` differs from the backend `GOOGLE_CLIENT_ID`. |
 | An `EXPO_PUBLIC_*` change is ignored | Restart Metro with `pnpm dev --clear`. |
 
+## Spaces and deep links
+
+- `student`: the B2C app; Profil › "Mon établissement" joins a school with its code. The school branding
+  is shown on the dashboard.
+- `org_staff`: the B2B tabs (Dashboard, Étudiants, Alertes, Stats, Réglages), scoped by role; team and
+  perimeters are managed on the web (`EXPO_PUBLIC_WEB_URL`, default `http://localhost:5173`).
+- `platform_admin`: a screen pointing to the web administration (nothing admin on mobile).
+
+Invitation links open the app: `studafly://invitations/<token>` (development build) or, in Expo Go,
+`exp://<host>:8081/--/invitations/<token>`.
+
 ## Stack
 
 - React Native 0.86

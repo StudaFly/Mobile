@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
-import { authService, AuthResponse } from '../services/auth.service';
+import { authService, type AuthResponse } from '../services/auth.service';
 import { googleSignInService } from '../services/googleSignIn.service';
-import { OAuthProvider } from '../types/auth.types';
 import { useAuthStore } from '../store/auth.store';
+import { OAuthProvider } from '../types/auth.types';
 import { secureStorage } from '@/core/storage/secureStorage';
 
 export function useLogin() {
@@ -17,30 +17,31 @@ export function useLogin() {
   });
 }
 
-async function getProviderIdToken(provider: OAuthProvider): Promise<string | null> {
-  if (provider === 'google') return googleSignInService.getIdToken();
-  // Backend: /auth/oauth/microsoft and /auth/oauth/apple are not implemented yet.
-  throw new Error('Cette méthode de connexion arrive bientôt.');
+const OAUTH_COMING_SOON: Record<Exclude<OAuthProvider, 'google'>, string> = {
+  apple: 'La connexion avec Apple arrive bientôt.',
+  microsoft: 'La connexion avec Microsoft arrive bientôt.',
+};
+
+async function oauthSignIn(provider: OAuthProvider): Promise<AuthResponse> {
+  if (provider !== 'google') throw new Error(OAUTH_COMING_SOON[provider]);
+  const idToken = await googleSignInService.getIdToken();
+  return authService.oauthLogin({ provider, idToken });
 }
 
 /**
- * Runs the provider's native sign-in, then exchanges its ID token for a StudaFly session.
- * Resolves to null (nothing happens) when the user cancels the provider sign-in.
+ * Sign in with a provider. An existing user enters the app right away; a new one
+ * stays in the auth stack (pending) to go through CreateProfile → Onboarding.
  */
 export function useOAuthLogin() {
   const setUser = useAuthStore((s) => s.setUser);
+  const setPendingAuth = useAuthStore((s) => s.setPendingAuth);
   return useMutation({
-    mutationFn: async (provider: OAuthProvider): Promise<AuthResponse | null> => {
-      const idToken = await getProviderIdToken(provider);
-      if (!idToken) return null;
-      return authService.oauthLogin({ provider, idToken });
-    },
-    onSuccess: async (auth) => {
-      if (!auth) return;
-      const { user, accessToken, refreshToken } = auth;
+    mutationFn: oauthSignIn,
+    onSuccess: async ({ user, accessToken, refreshToken, isNewUser }) => {
       await secureStorage.setToken(accessToken);
       await secureStorage.setRefreshToken(refreshToken);
-      setUser(user, accessToken);
+      if (isNewUser) setPendingAuth(user, accessToken);
+      else setUser(user, accessToken);
     },
   });
 }
