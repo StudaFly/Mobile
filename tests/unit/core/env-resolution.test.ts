@@ -8,6 +8,7 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+import { NativeModules } from 'react-native';
 import { resolveApiUrl } from '../../../src/core/config/env';
 
 describe('resolveApiUrl', () => {
@@ -17,6 +18,7 @@ describe('resolveApiUrl', () => {
     delete mockExpoConfig.extra;
     delete mockExpoConfig.hostUri;
     delete process.env.EXPO_PUBLIC_API_URL;
+    NativeModules.SourceCode = undefined;
   });
 
   afterAll(() => {
@@ -38,6 +40,18 @@ describe('resolveApiUrl', () => {
   it('then targets the machine running Metro in development', () => {
     mockExpoConfig.hostUri = '192.168.1.20:8081';
     expect(resolveApiUrl().url).toBe('http://192.168.1.20:8080/api/v1');
+  });
+
+  it('targets the host the bundle came from in a development build (no hostUri)', () => {
+    NativeModules.SourceCode = {
+      getConstants: () => ({ scriptURL: 'http://10.50.6.25:8081/.expo/.virtual-metro-entry.bundle?platform=ios' }),
+    };
+    expect(resolveApiUrl()).toEqual({ url: 'http://10.50.6.25:8080/api/v1', source: 'metro-host' });
+  });
+
+  it('ignores a bundle embedded in the app (file URL)', () => {
+    NativeModules.SourceCode = { getConstants: () => ({ scriptURL: 'file:///var/containers/main.jsbundle' }) };
+    expect(resolveApiUrl().source).toBe('localhost');
   });
 
   it('falls back to localhost', () => {

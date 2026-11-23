@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { authService, type AuthResponse } from '../services/auth.service';
-import { googleSignInService } from '../services/googleSignIn.service';
+import { appleSignInService, isAppleSignInCancelled } from '../services/appleSignIn.service';
+import { googleSignInService, isGoogleSignInCancelled } from '../services/googleSignIn.service';
 import { useAuthStore } from '../store/auth.store';
 import { OAuthProvider } from '../types/auth.types';
 import { secureStorage } from '@/core/storage/secureStorage';
@@ -17,15 +18,27 @@ export function useLogin() {
   });
 }
 
-const OAUTH_COMING_SOON: Record<Exclude<OAuthProvider, 'google'>, string> = {
-  apple: 'La connexion avec Apple arrive bientôt.',
-  microsoft: 'La connexion avec Microsoft arrive bientôt.',
-};
+const MICROSOFT_COMING_SOON = 'La connexion avec Microsoft arrive bientôt.';
 
 async function oauthSignIn(provider: OAuthProvider): Promise<AuthResponse> {
-  if (provider !== 'google') throw new Error(OAUTH_COMING_SOON[provider]);
-  const idToken = await googleSignInService.getIdToken();
-  return authService.oauthLogin({ provider, idToken });
+  switch (provider) {
+    case 'google':
+      return authService.oauthLogin({ provider, idToken: await googleSignInService.getIdToken() });
+    case 'apple':
+      return authService.oauthLogin({ provider, ...(await appleSignInService.getCredential()) });
+    case 'microsoft':
+      throw new Error(MICROSOFT_COMING_SOON);
+  }
+}
+
+/** Providers offered on this device: Sign in with Apple is native on iOS only. */
+export const AVAILABLE_OAUTH_PROVIDERS: OAuthProvider[] = (['google', 'apple', 'microsoft'] as const).filter(
+  (provider) => provider !== 'apple' || appleSignInService.isSupported(),
+);
+
+/** The user closed the provider's sheet: nothing to show. */
+export function isOAuthSignInCancelled(err: unknown): boolean {
+  return isGoogleSignInCancelled(err) || isAppleSignInCancelled(err);
 }
 
 /**

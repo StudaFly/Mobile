@@ -1,3 +1,4 @@
+import { NativeModules } from 'react-native';
 import Constants from 'expo-constants';
 
 export type ApiUrlSource = 'app-config' | 'env' | 'metro-host' | 'localhost';
@@ -17,6 +18,18 @@ const API_PREFIX = '/api/v1';
 
 const isTunnelHost = (host: string) => host.endsWith('.exp.direct') || host.includes('ngrok');
 
+/**
+ * Host the JS bundle was downloaded from (development build on a device): Expo only sets
+ * `hostUri` under Expo Go, but a dev build still loads its bundle from Metro on the dev machine.
+ */
+function bundleHost(): string | undefined {
+  const sourceCode = NativeModules.SourceCode as
+    | { scriptURL?: string; getConstants?: () => { scriptURL?: string } }
+    | undefined;
+  const scriptURL = sourceCode?.getConstants?.().scriptURL ?? sourceCode?.scriptURL;
+  return scriptURL?.match(/^https?:\/\/([^/:?#]+)/)?.[1];
+}
+
 export function resolveApiUrl(): { url: string; source: ApiUrlSource } {
   const fromConfig = Constants.expoConfig?.extra?.BASE_URL as string | undefined;
   if (fromConfig) return { url: fromConfig, source: 'app-config' };
@@ -24,7 +37,7 @@ export function resolveApiUrl(): { url: string; source: ApiUrlSource } {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return { url: fromEnv, source: 'env' };
 
-  const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
+  const devHost = Constants.expoConfig?.hostUri?.split(':')[0] ?? bundleHost();
   if (devHost && !isTunnelHost(devHost)) {
     return { url: `http://${devHost}:${API_PORT}${API_PREFIX}`, source: 'metro-host' };
   }

@@ -80,7 +80,7 @@ describe('authService — error branches', () => {
       apiClient.post.mockRejectedValue(new Error('OAuth error'));
 
       await expect(
-        authService.oauthLogin({ provider: 'apple', idToken: 'bad-token' }),
+        authService.oauthLogin({ provider: 'apple', idToken: 'bad-token', authorizationCode: 'c', nonce: 'n' }),
       ).rejects.toThrow('OAuth error');
     });
   });

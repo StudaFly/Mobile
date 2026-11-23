@@ -12,12 +12,18 @@ jest.mock('../../../src/features/auth/services/auth.service', () => ({
 }));
 jest.mock('../../../src/features/auth/services/googleSignIn.service', () => ({
   googleSignInService: { getIdToken: jest.fn(), signOut: jest.fn() },
+  isGoogleSignInCancelled: jest.fn(() => false),
+}));
+jest.mock('../../../src/features/auth/services/appleSignIn.service', () => ({
+  appleSignInService: { getCredential: jest.fn(), isSupported: jest.fn(() => true) },
+  isAppleSignInCancelled: jest.fn(() => false),
 }));
 
 import * as SecureStore from 'expo-secure-store';
 import { useOAuthLogin } from '../../../src/features/auth/hooks/useLogin';
 import { authService } from '../../../src/features/auth/services/auth.service';
 import { googleSignInService } from '../../../src/features/auth/services/googleSignIn.service';
+import { appleSignInService } from '../../../src/features/auth/services/appleSignIn.service';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import type { AuthUser } from '../../../src/features/auth/types/auth.types';
 
@@ -43,6 +49,8 @@ const user: AuthUser = {
 
 const mockGetIdToken = googleSignInService.getIdToken as jest.Mock;
 const mockOAuthLogin = authService.oauthLogin as jest.Mock;
+const mockGetAppleCredential = appleSignInService.getCredential as jest.Mock;
+const appleCredential = { idToken: 'apple-id-token', authorizationCode: 'apple-code', nonce: 'raw-nonce' };
 
 function renderOAuthLogin() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
@@ -104,11 +112,38 @@ describe('useOAuthLogin', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
-  it.each(['apple', 'microsoft'] as const)('announces %s as coming soon', async (provider) => {
+  it('sends the Apple credential and keeps a new Apple user pending', async () => {
+    mockGetAppleCredential.mockResolvedValue(appleCredential);
+    mockOAuthLogin.mockResolvedValue({ user, accessToken: 'a', refreshToken: 'r', isNewUser: true });
     const { result } = renderOAuthLogin();
 
     await act(async () => {
-      result.current.mutate(provider);
+      result.current.mutate('apple');
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockOAuthLogin).toHaveBeenCalledWith({ provider: 'apple', ...appleCredential });
+    expect(mockGetIdToken).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().pendingUser?.id).toBe('u1');
+  });
+
+  it('does not call the API when the Apple sign-in fails', async () => {
+    mockGetAppleCredential.mockRejectedValue(new Error('La connexion Apple a échoué. Réessaie.'));
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('apple');
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(mockOAuthLogin).not.toHaveBeenCalled();
+  });
+
+  it('announces microsoft as coming soon', async () => {
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('microsoft');
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
 

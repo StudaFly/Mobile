@@ -80,11 +80,19 @@ describe('authService', () => {
       expect(mockPost).toHaveBeenCalledWith(ENDPOINTS.AUTH_OAUTH_MICROSOFT, { idToken: 'ms-id-token' });
     });
 
-    it('returns auth response on success', async () => {
+    it('sends the whole Apple credential and returns the auth response', async () => {
       mockPost.mockResolvedValue({ data: { data: mockAuthResponse } });
+      const credential = {
+        idToken: 'apple-id-token',
+        authorizationCode: 'apple-code',
+        nonce: 'raw-nonce',
+        firstName: 'Lucas',
+        lastName: 'Martin',
+      };
 
-      const result = await authService.oauthLogin({ provider: 'apple', idToken: 'apple-id-token' });
+      const result = await authService.oauthLogin({ provider: 'apple', ...credential });
 
+      expect(mockPost).toHaveBeenCalledWith(ENDPOINTS.AUTH_OAUTH_APPLE, credential);
       expect(result.user.email).toBe('test@test.com');
       expect(result.accessToken).toBe('access123');
     });
