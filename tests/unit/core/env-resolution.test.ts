@@ -13,16 +13,21 @@ import { resolveApiUrl } from '../../../src/core/config/env';
 
 describe('resolveApiUrl', () => {
   const originalEnv = process.env.EXPO_PUBLIC_API_URL;
+  // React Native's jest mock (scriptURL: null). Never leave SourceCode undefined: Expo
+  // lazily resolves it (TurboModuleRegistry.getEnforcing) when Jest walks the globals,
+  // which crashes the whole suite.
+  const originalSourceCode: unknown = NativeModules.SourceCode;
 
   beforeEach(() => {
     delete mockExpoConfig.extra;
     delete mockExpoConfig.hostUri;
     delete process.env.EXPO_PUBLIC_API_URL;
-    NativeModules.SourceCode = undefined;
+    NativeModules.SourceCode = originalSourceCode;
   });
 
   afterAll(() => {
     process.env.EXPO_PUBLIC_API_URL = originalEnv;
+    NativeModules.SourceCode = originalSourceCode;
   });
 
   it('prefers extra.BASE_URL from the app config', () => {
