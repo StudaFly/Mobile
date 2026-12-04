@@ -28,6 +28,20 @@
       "expo-secure-store",
       "expo-notifications",
       "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "StudaFly accède à tes photos uniquement pour ajouter le document que tu choisis.",
+          "cameraPermission": "StudaFly utilise l'appareil photo pour photographier ou scanner tes documents.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "StudaFly utilise l'appareil photo pour scanner tes documents."
+        }
+      ],
       "expo-status-bar",
       [
         "expo-splash-screen",

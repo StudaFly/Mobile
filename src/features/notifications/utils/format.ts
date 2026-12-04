@@ -23,3 +23,9 @@ const TASK_TYPES = new Set(['task_due_soon', 'task_due_today', 'task_overdue']);
 export function isTaskReminder(type: string): boolean {
   return TASK_TYPES.has(type);
 }
+
+const DOCUMENT_TYPES = new Set(['document_expiring', 'document_expired']);
+
+export function isDocumentReminder(type: string): boolean {
+  return DOCUMENT_TYPES.has(type);
+}

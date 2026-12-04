@@ -63,3 +63,63 @@ jest.mock('expo-notifications', () => ({
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   useLastNotificationResponse: jest.fn(() => null),
 }));
+
+// Documents: native file, camera, scanner and PDF modules (unavailable under Jest).
+jest.mock('expo-file-system', () => {
+  class MockFile {
+    static written = new Map<string, Uint8Array>();
+    uri: string;
+    size = 1024;
+    constructor(...parts: (string | { uri: string })[]) {
+      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+    }
+    get exists() {
+      return MockFile.written.has(this.uri);
+    }
+    create() {
+      MockFile.written.set(this.uri, new Uint8Array());
+    }
+    write(content: Uint8Array) {
+      MockFile.written.set(this.uri, content);
+    }
+    delete() {
+      MockFile.written.delete(this.uri);
+    }
+  }
+  return { File: MockFile, Paths: { cache: { uri: 'file:///cache' }, document: { uri: 'file:///document' } } };
+});
+
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, status: 'granted' })),
+  requestMediaLibraryPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, status: 'granted' })),
+  launchCameraAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: 'compatible' },
+  MediaTypeOptions: { Images: 'Images' },
+}));
+
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+}));
+
+jest.mock('expo-image-manipulator', () => ({
+  SaveFormat: { JPEG: 'jpeg', PNG: 'png' },
+  ImageManipulator: {
+    manipulate: jest.fn((uri: string) => ({
+      renderAsync: () =>
+        Promise.resolve({ saveAsync: () => Promise.resolve({ uri: `${uri}.converted.jpg`, width: 1, height: 1 }) }),
+    })),
+  },
+}));
+
+jest.mock('react-native-document-scanner-plugin', () => ({
+  __esModule: true,
+  default: { scanDocument: jest.fn(() => Promise.resolve({ status: 'cancel' })) },
+  ResponseType: { Base64: 'base64', ImageFilePath: 'imageFilePath' },
+  ScanDocumentResponseStatus: { Success: 'success', Cancel: 'cancel' },
+}));
+
+jest.mock('react-native-pdf', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: View };
+});

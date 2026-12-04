@@ -27,6 +27,8 @@ export default [
         clearTimeout: "readonly",
         setInterval: "readonly",
         clearInterval: "readonly",
+        FormData: "readonly",
+        Blob: "readonly",
         describe: "readonly",
         it: "readonly",
         expect: "readonly",

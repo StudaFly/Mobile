@@ -49,7 +49,6 @@ import { BudgetScreen } from '../../../src/features/budget/screens/BudgetScreen'
 import { GuideScreen } from '../../../src/features/guide/screens/GuideScreen';
 import { ProfileScreen } from '../../../src/features/profile/screens/ProfileScreen';
 import { EditProfileScreen } from '../../../src/features/profile/screens/EditProfileScreen';
-import { DocumentsScreen } from '../../../src/features/documents/screens/DocumentsScreen';
 import { JourJScreen } from '../../../src/features/jourj/screens/JourJScreen';
 
 const user: AuthUser = {
@@ -280,7 +279,6 @@ describe('EditProfileScreen', () => {
 
 describe('Coming soon screens', () => {
   it.each([
-    ['Documents', DocumentsScreen],
     ['Jour J', JourJScreen],
   ])('%s explains the feature is not available yet', (_name, Screen) => {
     const { getByText, getByLabelText } = renderWithQuery(<Screen />);

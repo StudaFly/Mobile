@@ -146,7 +146,7 @@ describe('staff screens are scoped by role', () => {
 
   it('adds an internal note on a student record', async () => {
     signIn(staff('advisor'));
-    (orgService.student as jest.Mock).mockResolvedValue({ ...STUDENTS[0], phone: null, source: 'join_code', mobilities: [{ ...STUDENTS[0].mobility, categories: [], documents: [] }] });
+    (orgService.student as jest.Mock).mockResolvedValue({ ...STUDENTS[0], phone: null, source: 'join_code', mobilities: [{ ...STUDENTS[0].mobility, categories: [] }] });
     (orgService.notes as jest.Mock).mockResolvedValue([]);
     (orgService.addNote as jest.Mock).mockResolvedValue({ id: 'n1', body: 'Visa ok', author: null, createdAt: '2026-01-01' });
     renderScreen(<StudentDetailScreen />);
@@ -155,7 +155,7 @@ describe('staff screens are scoped by role', () => {
     fireEvent.press(screen.getByText('Ajouter la note'));
 
     await waitFor(() => expect(orgService.addNote).toHaveBeenCalledWith('s1', 'Visa ok'));
-    expect(screen.getByText('Documents (statut uniquement)')).toBeTruthy();
+    expect(screen.getByText(/Les documents de l'étudiant sont privés/)).toBeTruthy();
   });
 });
 
@@ -168,7 +168,7 @@ describe('student side', () => {
     status: 'pending',
     expiresAt: '2030-01-01',
     sharedWithSchool: ['profile', 'progress'],
-    neverShared: ['document_content'],
+    neverShared: ['documents'],
   };
 
   it('asks for consent then accepts the invitation of the signed-in student', async () => {
@@ -179,7 +179,7 @@ describe('student side', () => {
     renderScreen(<InvitationScreen />);
 
     expect(await screen.findByText('École Démo pourra voir :')).toBeTruthy();
-    expect(screen.getByText(/Le contenu de tes documents/)).toBeTruthy();
+    expect(screen.getByText(/ni leur contenu, ni leur liste/)).toBeTruthy();
     fireEvent.press(screen.getByText("J'accepte et je rejoins École Démo"));
 
     await waitFor(() => expect(organizationService.acceptInvitation).toHaveBeenCalledWith('tok-1', undefined));
@@ -198,7 +198,7 @@ describe('student side', () => {
 
   it('shows what the school will see before joining with a code', async () => {
     signIn(makeUser());
-    (organizationService.previewByCode as jest.Mock).mockResolvedValue({ organization: SCHOOL, sharedWithSchool: ['profile'], neverShared: ['document_content'] });
+    (organizationService.previewByCode as jest.Mock).mockResolvedValue({ organization: SCHOOL, sharedWithSchool: ['profile'], neverShared: ['documents'] });
     (organizationService.join as jest.Mock).mockResolvedValue(SCHOOL);
     (userService.getMe as jest.Mock).mockResolvedValue(makeUser({ organization: SCHOOL }));
     renderScreen(<MyOrganizationScreen />);
