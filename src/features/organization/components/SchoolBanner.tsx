@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 
 /** School branding (logo, primary color) for enrolled students. */
 export function SchoolBanner() {

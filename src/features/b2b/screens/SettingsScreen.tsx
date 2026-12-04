@@ -7,8 +7,7 @@ import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
 import { env } from '@/core/config/env';
-import { useAuthStore } from '@/features/auth/store/auth.store';
-import { logout } from '@/features/auth/session';
+import { useAuthStore, logout } from '@/features/auth';
 import type { B2BStackParamList } from '@/navigation/types';
 import { OrgHeader } from '../components/OrgHeader';
 

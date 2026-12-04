@@ -9,7 +9,7 @@ jest.mock('../../../src/features/auth/services/auth.service', () => ({
 
 import { queryClient } from '../../../src/core/api/queryClient';
 import { authService } from '../../../src/features/auth/services/auth.service';
-import { clearLocalSession, logout } from '../../../src/features/auth/session';
+import { clearLocalSession, logout, onBeforeLogout } from '../../../src/features/auth/session';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';
 import type { AuthUser } from '../../../src/features/auth/types/auth.types';
@@ -69,5 +69,30 @@ describe('session', () => {
     await logout();
 
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('logout runs the registered hooks while still authenticated, even if one fails', async () => {
+    signIn();
+    (authService.logout as jest.Mock).mockResolvedValue(undefined);
+    const calls: string[] = [];
+    const removeOk = onBeforeLogout(async () => {
+      calls.push(useAuthStore.getState().isAuthenticated ? 'hook while signed in' : 'hook too late');
+    });
+    const removeFailing = onBeforeLogout(() => Promise.reject(new Error('offline')));
+    (authService.logout as jest.Mock).mockImplementation(async () => {
+      calls.push('api logout');
+    });
+
+    await logout();
+
+    expect(calls).toEqual(['hook while signed in', 'api logout']);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+
+    removeOk();
+    removeFailing();
+    calls.length = 0;
+    signIn();
+    await logout();
+    expect(calls).toEqual(['api logout']);
   });
 });

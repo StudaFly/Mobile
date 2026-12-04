@@ -27,7 +27,7 @@ jest.mock('../../../src/features/budget/services/budget.service', () => ({
 jest.mock('../../../src/features/guide/services/guide.service', () => ({
   guideService: { getGuide: jest.fn() },
 }));
-jest.mock('../../../src/features/profile/services/user.service', () => ({
+jest.mock('../../../src/features/auth/services/user.service', () => ({
   userService: { getMe: jest.fn(), patchMe: jest.fn(), deleteMe: jest.fn() },
 }));
 jest.mock('../../../src/features/auth/session', () => ({
@@ -39,7 +39,7 @@ import { mobilityService } from '../../../src/features/mobility/services/mobilit
 import { timelineService } from '../../../src/features/timeline/services/timeline.service';
 import { budgetService } from '../../../src/features/budget/services/budget.service';
 import { guideService } from '../../../src/features/guide/services/guide.service';
-import { userService } from '../../../src/features/profile/services/user.service';
+import { userService } from '../../../src/features/auth/services/user.service';
 import { logout } from '../../../src/features/auth/session';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';

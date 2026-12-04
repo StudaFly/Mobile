@@ -8,9 +8,8 @@ import { Button } from '@/design-system/components/actions/Button';
 import { TextInput } from '@/design-system/components/forms/TextInput';
 import { colors, radii, spacing } from '@/design-system/tokens';
 import { AuthStackParamList } from '@/navigation/types';
-import { userService } from '@/features/profile/services/user.service';
+import { useAuthStore, userService } from '@/features/auth';
 import { useReference } from '@/core/reference';
-import { useAuthStore } from '../store/auth.store';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'CreateProfile'>;
 

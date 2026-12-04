@@ -5,7 +5,7 @@ const mockGoogleSignin = {
   signOut: jest.fn(),
 };
 
-jest.mock('@react-native-google-signin/google-signin', () => ({
+const mockSdkModule = {
   GoogleSignin: mockGoogleSignin,
   isCancelledResponse: (response: { type: string }) => response.type === 'cancelled',
   isErrorWithCode: (err: unknown) => typeof err === 'object' && err !== null && 'code' in err,
@@ -14,7 +14,8 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
     IN_PROGRESS: 'IN_PROGRESS',
     PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
   },
-}));
+};
+jest.mock('@react-native-google-signin/google-signin', () => mockSdkModule);
 
 const mockEnv = { GOOGLE_WEB_CLIENT_ID: 'web-client-id', GOOGLE_IOS_CLIENT_ID: 'ios-client-id' };
 jest.mock('../../../src/core/config/env', () => ({ env: mockEnv }));
@@ -97,6 +98,7 @@ describe('googleSignInService', () => {
   it.each([
     ['PLAY_SERVICES_NOT_AVAILABLE', 'services Google Play'],
     ['IN_PROGRESS', 'déjà en cours'],
+    ['10', 'SHA-1'], // Android DEVELOPER_ERROR: package / SHA-1 not registered
     ['SOMETHING_ELSE', 'a échoué'],
   ])('turns the %s code into a readable error', async (code, message) => {
     mockGoogleSignin.signIn.mockRejectedValue({ code });
@@ -125,5 +127,24 @@ describe('googleSignInService', () => {
     mockGoogleSignin.signOut.mockRejectedValue(new Error('not signed in'));
     await expect(googleSignInService.signOut()).resolves.toBeUndefined();
     expect(mockGoogleSignin.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not crash when the native module is missing (Expo Go) and explains how to fix it', async () => {
+    jest.doMock('@react-native-google-signin/google-signin', () => {
+      throw new Error("TurboModuleRegistry.getEnforcing(...): 'RNGoogleSignin' could not be found.");
+    });
+    // The SDK is required lazily (outside isolateModules): drop the cached mock first.
+    jest.resetModules();
+    try {
+      const { googleSignInService, isGoogleSignInCancelled } = loadService();
+
+      const error = await googleSignInService.getIdToken().catch((err: unknown) => err);
+
+      expect(isGoogleSignInCancelled(error)).toBe(false);
+      expect((error as Error).message).toContain('npx expo run:');
+      await expect(googleSignInService.signOut()).resolves.toBeUndefined();
+    } finally {
+      jest.doMock('@react-native-google-signin/google-signin', () => mockSdkModule);
+    }
   });
 });

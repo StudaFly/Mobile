@@ -9,15 +9,13 @@ import { colors, spacing } from '@/design-system/tokens';
 import { AuthStackParamList } from '@/navigation/types';
 import { OAuthButton } from '../components/OAuthButton';
 import { StudaFlyLogo } from '../components/StudaFlyLogo';
-import { useOAuthLogin, useRegister } from '../hooks/useLogin';
-import { isGoogleSignInCancelled } from '../services/googleSignIn.service';
+import { AVAILABLE_OAUTH_PROVIDERS, isOAuthSignInCancelled, useOAuthLogin, useRegister } from '../hooks/useLogin';
 import { OAuthProvider } from '../types/auth.types';
 import { getApiErrorMessage } from '@/core/api/errors';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 const DARK_PLACEHOLDER_COLOR = 'rgba(255,255,255,0.55)';
-const OAUTH_PROVIDERS: OAuthProvider[] = ['google', 'apple', 'microsoft'];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -48,7 +46,7 @@ export function RegisterScreen({ navigation }: Props) {
   const isAnyLoading = oauthPending || registerPending;
   const emailError = emailTouched ? validateEmail(email) : undefined;
   const isEmailValid = EMAIL_REGEX.test(email.trim());
-  const showOAuthError = oauthError && !isGoogleSignInCancelled(oauthError);
+  const showOAuthError = oauthError && !isOAuthSignInCancelled(oauthError);
 
   const handleRegister = () => {
     setEmailTouched(true);
@@ -87,7 +85,7 @@ export function RegisterScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.oauthSection}>
-          {OAUTH_PROVIDERS.map((provider) => (
+          {AVAILABLE_OAUTH_PROVIDERS.map((provider) => (
             <OAuthButton
               key={provider}
               provider={provider}

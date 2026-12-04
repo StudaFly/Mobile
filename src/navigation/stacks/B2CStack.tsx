@@ -5,10 +5,10 @@ import { GuideScreen } from '@/features/guide';
 import { JourJScreen } from '@/features/jourj';
 import { EditProfileScreen } from '@/features/profile';
 import { MyOrganizationScreen } from '@/features/organization';
-import { CreateMobilityScreen } from '@/features/mobility/screens/CreateMobilityScreen';
+import { CreateMobilityScreen } from '@/features/mobility';
 import { B2CTabNavigator } from '../tabs/B2CTabNavigator';
 import { B2CStackParamList } from '../types';
-import { NotificationsScreen } from '@/features/notifications/screens/NotificationsScreen';
+import { NotificationsScreen } from '@/features/notifications';
 
 const Stack = createNativeStackNavigator<B2CStackParamList>();
 

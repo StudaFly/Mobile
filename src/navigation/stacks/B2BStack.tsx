@@ -7,7 +7,7 @@ import {
 } from '@/features/b2b';
 import { B2BTabNavigator } from '../tabs/B2BTabNavigator';
 import { B2BStackParamList } from '../types';
-import { NotificationsScreen } from '@/features/notifications/screens/NotificationsScreen';
+import { NotificationsScreen } from '@/features/notifications';
 
 const Stack = createNativeStackNavigator<B2BStackParamList>();
 

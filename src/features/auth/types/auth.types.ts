@@ -51,11 +51,23 @@ export interface RegisterPayload {
   name: string;
 }
 
-export interface OAuthLoginPayload {
-  provider: OAuthProvider;
-  /** ID token issued by the provider's native SDK. */
-  idToken: string;
-}
+export type OAuthLoginPayload =
+  | {
+      provider: Exclude<OAuthProvider, 'apple'>;
+      /** ID token issued by the provider's native SDK. */
+      idToken: string;
+    }
+  | {
+      provider: 'apple';
+      idToken: string;
+      /** Exchanged by the backend for a token it revokes when the account is deleted. */
+      authorizationCode: string;
+      /** Raw nonce whose SHA-256 is inside the identity token. */
+      nonce: string;
+      /** Shared by Apple on the very first authorization only. */
+      firstName?: string;
+      lastName?: string;
+    };
 
 export interface CreateProfilePayload {
   firstName: string;

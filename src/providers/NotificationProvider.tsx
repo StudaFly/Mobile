@@ -1,8 +1,14 @@
 import React from 'react';
-import { configureForegroundNotifications } from '@/features/notifications/push';
-import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
+import { onBeforeLogout } from '@/features/auth';
+import {
+  configureForegroundNotifications,
+  unregisterDeviceForPush,
+  usePushNotifications,
+} from '@/features/notifications';
 
 configureForegroundNotifications();
+// Detach this device from the account before the session is revoked.
+onBeforeLogout(unregisterDeviceForPush);
 
 interface NotificationProviderProps {
   children: React.ReactNode;

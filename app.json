@@ -8,7 +8,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.studafly.mobile"
+      "bundleIdentifier": "com.studafly.mobile",
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.studafly.mobile",
@@ -36,7 +37,16 @@
           "backgroundColor": "#ffffff",
           "imageWidth": 200
         }
-      ]
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.361054342142-hfjmff2vhgrm3goteljlarl9g21l4bsd"
+        }
+      ],
+      "expo-apple-authentication",
+      "./plugins/withQuotedBundleScript",
+      "./plugins/withSceneLifecycle"
     ],
     "scheme": "studafly"
   }

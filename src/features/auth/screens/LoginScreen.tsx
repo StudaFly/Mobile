@@ -9,15 +9,13 @@ import { colors, spacing } from '@/design-system/tokens';
 import { AuthStackParamList } from '@/navigation/types';
 import { OAuthButton } from '../components/OAuthButton';
 import { StudaFlyLogo } from '../components/StudaFlyLogo';
-import { useLogin, useOAuthLogin } from '../hooks/useLogin';
-import { isGoogleSignInCancelled } from '../services/googleSignIn.service';
+import { AVAILABLE_OAUTH_PROVIDERS, isOAuthSignInCancelled, useLogin, useOAuthLogin } from '../hooks/useLogin';
 import { OAuthProvider } from '../types/auth.types';
 import { getApiErrorMessage } from '@/core/api/errors';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 const DARK_PLACEHOLDER_COLOR = 'rgba(255,255,255,0.55)';
-const OAUTH_PROVIDERS: OAuthProvider[] = ['google', 'apple', 'microsoft'];
 
 export function LoginScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
@@ -32,7 +30,7 @@ export function LoginScreen({ navigation }: Props) {
   } = useOAuthLogin();
 
   const isAnyLoading = loginPending || oauthPending;
-  const showOAuthError = oauthError && !isGoogleSignInCancelled(oauthError);
+  const showOAuthError = oauthError && !isOAuthSignInCancelled(oauthError);
 
   const handleLogin = () => {
     if (!email.trim() || !password.trim()) return;
@@ -61,7 +59,7 @@ export function LoginScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.oauthSection}>
-          {OAUTH_PROVIDERS.map((provider) => (
+          {AVAILABLE_OAUTH_PROVIDERS.map((provider) => (
             <OAuthButton
               key={provider}
               provider={provider}

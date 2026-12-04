@@ -5,13 +5,13 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScreenWrapper } from '@/design-system/components/layout/ScreenWrapper';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import type { B2BStackParamList } from '@/navigation/types';
 import { AlertBanner } from '../components/AlertBanner';
 import { OrgHeader } from '../components/OrgHeader';
 import { StudentProgressCard } from '../components/StudentProgressCard';
 import { useB2BDashboard } from '../hooks/useB2BDashboard';
-import { NotificationBellButton } from '@/features/notifications/components/NotificationBellButton';
+import { NotificationBellButton } from '@/features/notifications';
 
 function Kpi({ label, value }: { label: string; value: number | string }) {
   return (

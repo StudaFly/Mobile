@@ -8,7 +8,7 @@ import { budgetService } from '../../src/features/budget/services/budget.service
 import { timelineService } from '../../src/features/timeline/services/timeline.service';
 import { documentsService } from '../../src/features/documents/services/documents.service';
 import { guideService } from '../../src/features/guide/services/guide.service';
-import { userService } from '../../src/features/profile/services/user.service';
+import { userService } from '../../src/features/auth/services/user.service';
 
 import { useChecklist } from '../../src/features/checklist/hooks/useChecklist';
 import { useTaskMutation } from '../../src/features/checklist/hooks/useTaskMutation';

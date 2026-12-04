@@ -2,7 +2,7 @@ import React, { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import { useOrg } from '../hooks/useB2BDashboard';
 import { ZONE_LABELS } from '../labels';
 

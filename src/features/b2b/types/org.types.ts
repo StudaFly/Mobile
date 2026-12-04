@@ -1,4 +1,4 @@
-import type { OrgRole, OrganizationSummary } from '@/features/auth/types/auth.types';
+import type { OrgRole, OrganizationSummary } from '@/features/auth';
 
 export type FollowUp = 'ok' | 'warning' | 'danger';
 

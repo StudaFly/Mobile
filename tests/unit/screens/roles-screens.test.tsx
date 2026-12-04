@@ -38,14 +38,14 @@ jest.mock('../../../src/features/organization/services/organization.service', ()
     acceptInvitation: jest.fn(),
   },
 }));
-jest.mock('../../../src/features/profile/services/user.service', () => ({
+jest.mock('../../../src/features/auth/services/user.service', () => ({
   userService: { getMe: jest.fn(), patchMe: jest.fn(), deleteMe: jest.fn() },
 }));
 jest.mock('../../../src/features/auth/session', () => ({ logout: jest.fn(), clearLocalSession: jest.fn() }));
 
 import { orgService } from '../../../src/features/b2b/services/org.service';
 import { organizationService } from '../../../src/features/organization/services/organization.service';
-import { userService } from '../../../src/features/profile/services/user.service';
+import { userService } from '../../../src/features/auth/services/user.service';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useInvitationStore } from '../../../src/features/organization/store/invitation.store';
 import type { AuthUser, OrgRole } from '../../../src/features/auth/types/auth.types';

@@ -1,5 +1,5 @@
 import { navigationRef } from '@/navigation/navigationRef';
-import type { AccountType } from '@/features/auth/types/auth.types';
+import type { AccountType } from '@/features/auth';
 import { isTaskReminder } from './utils/format';
 
 /** Opens the screen a notification is about: the checklist for reminders, the list otherwise. */

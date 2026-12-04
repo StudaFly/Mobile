@@ -1,8 +1,7 @@
 import apiClient from '@/core/api/client';
 import { ENDPOINTS } from '@/core/api/endpoints';
 import { ApiResponse } from '@/core/api/types/api.types';
-import type { AuthResponse } from '@/features/auth/services/auth.service';
-import type { OrgRole, OrganizationSummary } from '@/features/auth/types/auth.types';
+import type { AuthResponse, OrgRole, OrganizationSummary } from '@/features/auth';
 
 export interface ConsentScope {
   sharedWithSchool: string[];

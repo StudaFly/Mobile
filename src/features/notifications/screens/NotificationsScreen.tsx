@@ -6,7 +6,7 @@ import { Header } from '@/design-system/components/layout/Header';
 import { ScreenWrapper } from '@/design-system/components/layout/ScreenWrapper';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import { NotificationRow } from '../components/NotificationRow';
 import { useNotificationActions, useNotifications } from '../hooks/useNotifications';
 import { openNotificationTarget } from '../navigation';

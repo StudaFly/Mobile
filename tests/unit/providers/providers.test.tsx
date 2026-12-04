@@ -22,6 +22,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('@/features/auth', () => ({
   useAuthStore: () => ({ isAuthenticated: false, role: 'student' }),
+  onBeforeLogout: jest.fn(),
 }));
 
 import { ThemeProvider, useTheme } from '../../../src/providers/ThemeProvider';

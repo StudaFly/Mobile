@@ -31,8 +31,8 @@ export const authService = {
   },
 
   async oauthLogin(payload: OAuthLoginPayload): Promise<AuthResponse> {
-    const endpoint = OAUTH_ENDPOINTS[payload.provider];
-    const { data } = await apiClient.post<ApiResponse<AuthResponse>>(endpoint, { idToken: payload.idToken });
+    const { provider, ...body } = payload;
+    const { data } = await apiClient.post<ApiResponse<AuthResponse>>(OAUTH_ENDPOINTS[provider], body);
     return data.data;
   },
 

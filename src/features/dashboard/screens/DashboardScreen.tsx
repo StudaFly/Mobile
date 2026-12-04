@@ -8,14 +8,14 @@ import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { useReference } from '@/core/reference';
-import { splitName } from '@/features/profile/hooks/useProfile';
+import { splitName } from '@/features/auth';
 import type { B2CNavigationProp } from '@/navigation/types';
 import { useDashboard } from '../hooks/useDashboard';
 import { WelcomeHeader } from '../components/WelcomeHeader';
 import { NextDeadlines } from '../components/NextDeadlines';
 import { GlobalProgress } from '../components/GlobalProgress';
-import { SchoolBanner } from '@/features/organization/components/SchoolBanner';
-import { NotificationBellButton } from '@/features/notifications/components/NotificationBellButton';
+import { SchoolBanner } from '@/features/organization';
+import { NotificationBellButton } from '@/features/notifications';
 
 const QUICK_ACCESS = [
   { key: 'Timeline', label: 'Timeline', iconName: 'Clock', bg: '#EEF2FF' },

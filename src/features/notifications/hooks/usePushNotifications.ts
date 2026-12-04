@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import { useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '@/features/auth/store/auth.store';
+import { useAuthStore } from '@/features/auth';
 import { registerDeviceForPush } from '../push';
 import { openNotificationTarget } from '../navigation';
 import { NOTIFICATIONS_QUERY_KEY } from './useNotifications';
