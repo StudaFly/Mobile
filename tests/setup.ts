@@ -1,5 +1,10 @@
 // Global test setup
 import { notifyManager } from '@tanstack/react-query';
+import { configure } from '@testing-library/react-native';
+
+// findBy* / waitFor: 1 s by default. On a cold CI runner (coverage, empty cache) the first
+// render of a screen can take longer than that.
+configure({ asyncUtilTimeout: 5000 });
 
 // Make TanStack Query notify synchronously so state updates don't fire
 // in a deferred setTimeout outside React's act() boundary.
