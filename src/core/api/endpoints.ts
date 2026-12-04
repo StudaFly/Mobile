@@ -42,6 +42,7 @@ export const ENDPOINTS = {
   MOBILITY_TIMELINE: (id: string) => `/mobilities/${id}/timeline`,
   MOBILITY_PROGRESS: (id: string) => `/mobilities/${id}/progress`,
   MOBILITY_DAILY_TIP: (id: string) => `/mobilities/${id}/daily-tip`,
+  MOBILITY_DEPARTURE_PLAN: (id: string) => `/mobilities/${id}/departure-plan`,
 
   // Tasks
   MOBILITY_TASKS: (id: string) => `/mobilities/${id}/tasks`,

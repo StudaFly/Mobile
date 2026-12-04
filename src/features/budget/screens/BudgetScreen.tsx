@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { ScreenWrapper } from '@/design-system/components/layout/ScreenWrapper';
@@ -11,11 +11,15 @@ import type { B2CNavigationProp } from '@/navigation/types';
 import { useDestinationTips } from '@/features/guide';
 import { useBudget } from '../hooks/useBudget';
 import { SavingTipCard } from '../components/SavingTipCard';
+import { LifestyleSlider } from '../components/LifestyleSlider';
+import type { BudgetLifestyle } from '../types/budget.types';
 import { BUDGET_CATEGORY_STYLE, BudgetCategoryRow, formatAmount } from '../components/BudgetCategoryRow';
 
 export function BudgetScreen() {
   const navigation = useNavigation<B2CNavigationProp>();
-  const { data: budget, mobility, isLoading, isError, error, refetch, isRefetching } = useBudget();
+  const [lifestyle, setLifestyle] = useState<BudgetLifestyle>('standard');
+  const { data: budget, mobility, isLoading, isError, error, refetch, isRefetching, isPlaceholderData } =
+    useBudget(lifestyle);
   const { data: tips } = useDestinationTips();
 
   if (!isLoading && !mobility) {
@@ -72,6 +76,9 @@ export function BudgetScreen() {
           <Text variant="caption" style={styles.headerSubtitle}>
             {budget.city} · données de référence
           </Text>
+          <View style={styles.estimateBadge}>
+            <Text variant="caption" style={styles.estimateText}>Estimation</Text>
+          </View>
           <Text variant="body" style={styles.headerCaption}>Budget mensuel estimé</Text>
           <Text style={styles.total}>
             {formatAmount(budget.monthlyTotalMin, budget.monthlyTotalMax, budget.currency)}
@@ -83,7 +90,16 @@ export function BudgetScreen() {
           ) : null}
         </View>
 
-        <View style={styles.distribution}>
+        <View style={styles.selector}>
+          <LifestyleSlider value={lifestyle} onChange={setLifestyle} />
+          {isPlaceholderData ? (
+            <Text variant="caption" style={styles.updating} accessibilityLiveRegion="polite">
+              Mise à jour du budget…
+            </Text>
+          ) : null}
+        </View>
+
+        <View style={[styles.distribution, isPlaceholderData && styles.stale]}>
           <Text variant="bodyMedium" style={styles.sectionTitle} accessibilityRole="header">Répartition</Text>
           <View style={styles.stackedBar}>
             {budget.breakdown.map((c) => (
@@ -103,7 +119,7 @@ export function BudgetScreen() {
           </View>
         </View>
 
-        <View style={styles.list}>
+        <View style={[styles.list, isPlaceholderData && styles.stale]}>
           {budget.breakdown.map((category) => (
             <BudgetCategoryRow key={category.key} category={category} scaleMax={scaleMax} />
           ))}
@@ -133,7 +149,18 @@ const styles = StyleSheet.create({
   },
   headerTitle: { color: colors.white },
   headerSubtitle: { color: 'rgba(255,255,255,0.7)' },
-  headerCaption: { color: 'rgba(255,255,255,0.8)', marginTop: spacing.md },
+  headerCaption: { color: 'rgba(255,255,255,0.8)' },
+  estimateBadge: {
+    backgroundColor: 'rgba(255,203,92,0.2)',
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    marginTop: spacing.md,
+  },
+  estimateText: { color: colors.goldLight, fontWeight: '600' },
+  selector: { padding: spacing.md, gap: spacing.xs, backgroundColor: colors.bg },
+  updating: { color: '#6B7280', textAlign: 'center' },
+  stale: { opacity: 0.6 },
   total: { color: colors.goldLight, fontSize: 34, lineHeight: 42, fontWeight: '700', textAlign: 'center' },
   distribution: {
     backgroundColor: colors.white,

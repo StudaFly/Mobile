@@ -3,12 +3,13 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, spacing } from '@/design-system/tokens';
+import type { DeparturePlanSource } from '@/features/jourj/types/jourj.types';
 import type { GuideSource } from '../types/guide.types';
 
 export const AI_CONTENT_NOTICE = "Contenu rédigé avec l'aide de l'IA, vérifie les informations officielles.";
 
-export function AiContentNotice({ source }: { source?: GuideSource }) {
-  if (!source || source === 'curated') return null;
+export function AiContentNotice({ source }: { source?: GuideSource | DeparturePlanSource }) {
+  if (!source || source === 'curated' || source === 'template') return null;
 
   return (
     <View style={styles.row} accessible accessibilityLabel={AI_CONTENT_NOTICE}>
