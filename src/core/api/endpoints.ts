@@ -49,7 +49,9 @@ export const ENDPOINTS = {
 
   // Documents
   MOBILITY_DOCUMENTS: (id: string) => `/mobilities/${id}/documents`,
+  DOCUMENTS_USAGE: '/documents/usage',
   DOCUMENT_BY_ID: (docId: string) => `/documents/${docId}`,
+  DOCUMENT_CONTENT: (docId: string) => `/documents/${docId}/content`,
 
   // Destinations
   DESTINATIONS: '/destinations',

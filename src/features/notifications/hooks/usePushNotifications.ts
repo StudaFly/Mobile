@@ -40,6 +40,6 @@ export function usePushNotifications(): void {
     handledResponse.current = id;
     const data = lastResponse.notification.request.content.data as Record<string, unknown> | undefined;
     void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY });
-    openNotificationTarget(typeof data?.type === 'string' ? data.type : undefined, accountType);
+    openNotificationTarget(typeof data?.type === 'string' ? data.type : undefined, accountType, data);
   }, [lastResponse, isAuthenticated, accountType, queryClient]);
 }

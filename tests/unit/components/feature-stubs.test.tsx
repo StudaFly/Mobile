@@ -51,8 +51,6 @@ import { ChecklistScreen } from '../../../src/features/checklist/screens/Checkli
 // Dashboard
 
 // Documents
-import { DocumentCard } from '../../../src/features/documents/components/DocumentCard';
-import { DocumentUploader } from '../../../src/features/documents/components/DocumentUploader';
 import { OfflineIndicator } from '../../../src/features/documents/components/OfflineIndicator';
 
 // Guide
@@ -82,8 +80,6 @@ const createQueryWrapper = () => {
 const stubs = [
   ['LifestyleSlider', LifestyleSlider],
   ['SavingTipCard', SavingTipCard],
-  ['DocumentCard', DocumentCard],
-  ['DocumentUploader', DocumentUploader],
   ['OfflineIndicator', OfflineIndicator],
   ['CulturalTipItem', CulturalTipItem],
   ['DepartureStep', DepartureStep],

@@ -51,7 +51,6 @@ export interface StudentDetail {
   followUp: FollowUp | null;
   mobilities: (StudentMobility & {
     categories: { category: string; done: number; total: number }[];
-    documents: { id: string; category: string | null; uploadedAt: string }[];
   })[];
 }
 

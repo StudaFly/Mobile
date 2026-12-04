@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import apiClient from '@/core/api/client';
 import { env, type ApiUrlSource } from '@/core/config/env';
+import { useIsOnline } from '@/core/network/network';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, spacing } from '@/design-system/tokens';
 
@@ -31,6 +32,7 @@ function describe(error: unknown): string {
 
 export function ApiStatusBanner() {
   const insets = useSafeAreaInsets();
+  const isOnline = useIsOnline();
   const health = useQuery({
     queryKey: ['api-health'],
     queryFn: () => apiClient.get('/health', { timeout: 5_000 }),
@@ -39,7 +41,8 @@ export function ApiStatusBanner() {
     refetchInterval: (query) => (query.state.status === 'error' ? 10_000 : false),
   });
 
-  if (!health.isError) return null;
+  // Without network the API is unreachable by definition: each screen explains what still works.
+  if (!health.isError || !isOnline) return null;
 
   return (
     <View style={[styles.wrapper, { paddingTop: insets.top + spacing.xs }]} pointerEvents="box-none">

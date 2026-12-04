@@ -19,7 +19,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,6 +29,27 @@
       "expo-secure-store",
       "expo-notifications",
       "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "StudaFly accède à tes photos uniquement pour ajouter le document que tu choisis.",
+          "cameraPermission": "StudaFly utilise l'appareil photo pour photographier ou scanner tes documents.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "react-native-document-scanner-plugin",
+        {
+          "cameraPermission": "StudaFly utilise l'appareil photo pour scanner tes documents."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "StudaFly utilise Face ID pour protéger l'accès à tes documents."
+        }
+      ],
+      "react-native-quick-crypto",
       "expo-status-bar",
       [
         "expo-splash-screen",
