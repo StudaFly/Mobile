@@ -40,7 +40,6 @@ import { SplashScreen } from '../../../src/features/auth/screens/SplashScreen';
 
 // Budget
 import { LifestyleSlider } from '../../../src/features/budget/components/LifestyleSlider';
-import { SavingTipCard } from '../../../src/features/budget/components/SavingTipCard';
 
 // Checklist
 import { TaskCard } from '../../../src/features/checklist/components/TaskCard';
@@ -54,9 +53,6 @@ import { ChecklistScreen } from '../../../src/features/checklist/screens/Checkli
 import { DocumentCard } from '../../../src/features/documents/components/DocumentCard';
 import { DocumentUploader } from '../../../src/features/documents/components/DocumentUploader';
 import { OfflineIndicator } from '../../../src/features/documents/components/OfflineIndicator';
-
-// Guide
-import { CulturalTipItem } from '../../../src/features/guide/components/CulturalTipItem';
 
 // JourJ
 import { DepartureStep } from '../../../src/features/jourj/components/DepartureStep';
@@ -81,11 +77,9 @@ const createQueryWrapper = () => {
 // Stubs that need no special props (auth components excluded — they have dedicated tests)
 const stubs = [
   ['LifestyleSlider', LifestyleSlider],
-  ['SavingTipCard', SavingTipCard],
   ['DocumentCard', DocumentCard],
   ['DocumentUploader', DocumentUploader],
   ['OfflineIndicator', OfflineIndicator],
-  ['CulturalTipItem', CulturalTipItem],
   ['DepartureStep', DepartureStep],
 ] as const;
 

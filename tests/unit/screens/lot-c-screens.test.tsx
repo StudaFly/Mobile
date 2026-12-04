@@ -27,6 +27,12 @@ jest.mock('../../../src/features/budget/services/budget.service', () => ({
 jest.mock('../../../src/features/guide/services/guide.service', () => ({
   guideService: { getGuide: jest.fn() },
 }));
+jest.mock('../../../src/features/guide/services/tips.service', () => ({
+  tipsService: { getTips: jest.fn() },
+}));
+jest.mock('../../../src/features/dashboard/services/dailyTip.service', () => ({
+  dailyTipService: { getDailyTip: jest.fn() },
+}));
 jest.mock('../../../src/features/auth/services/user.service', () => ({
   userService: { getMe: jest.fn(), patchMe: jest.fn(), deleteMe: jest.fn() },
 }));
@@ -40,6 +46,8 @@ import { timelineService } from '../../../src/features/timeline/services/timelin
 import { budgetService } from '../../../src/features/budget/services/budget.service';
 import { guideService } from '../../../src/features/guide/services/guide.service';
 import { userService } from '../../../src/features/auth/services/user.service';
+import { tipsService } from '../../../src/features/guide/services/tips.service';
+import { dailyTipService } from '../../../src/features/dashboard/services/dailyTip.service';
 import { logout } from '../../../src/features/auth/session';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';
@@ -112,6 +120,12 @@ beforeEach(() => {
   (mobilityService.getById as jest.Mock).mockResolvedValue(mobility);
   (mobilityService.getDestination as jest.Mock).mockResolvedValue({ id: 'd1', city: 'Barcelone', country: 'Espagne' });
   (timelineService.getTimeline as jest.Mock).mockResolvedValue(tasks);
+  (tipsService.getTips as jest.Mock).mockResolvedValue({
+    locale: 'fr',
+    saving: ['Prends la carte jeune'],
+    cultural: ['On dîne après 21 h'],
+  });
+  (dailyTipService.getDailyTip as jest.Mock).mockResolvedValue({ locale: 'fr', tip: 'Scanne ton passeport.' });
   (mobilityService.getProgress as jest.Mock).mockResolvedValue({
     mobilityId: 'm1',
     totalTasks: 5,
@@ -144,6 +158,17 @@ describe('DashboardScreen', () => {
     expect(getByText('Dans 5 jours')).toBeTruthy();
     expect(getByText('📊 Avancement')).toBeTruthy();
     expect(getByText('1/2')).toBeTruthy();
+    expect(await findByText('Scanne ton passeport.')).toBeTruthy();
+    expect(dailyTipService.getDailyTip).toHaveBeenCalledWith('m1');
+  });
+
+  it('hides the daily tip card when there is no tip', async () => {
+    (dailyTipService.getDailyTip as jest.Mock).mockResolvedValue({ locale: 'fr', tip: null });
+    const { findByText, queryByText } = renderWithQuery(<DashboardScreen />);
+
+    expect(await findByText('Dossier visa')).toBeTruthy();
+    await waitFor(() => expect(dailyTipService.getDailyTip).toHaveBeenCalled());
+    expect(queryByText('Conseil du jour')).toBeNull();
   });
 
   it('navigates to the quick accesses', async () => {
@@ -182,6 +207,27 @@ describe('BudgetScreen', () => {
     expect(getAllByText('Logement').length).toBeGreaterThan(0);
     expect(getAllByText('Nourriture').length).toBeGreaterThan(0);
     expect(await findByText(/sur 6 mois/)).toBeTruthy();
+    expect(await findByText('Prends la carte jeune')).toBeTruthy();
+    expect(tipsService.getTips).toHaveBeenCalledWith('d1');
+  });
+
+  it('shows no saving card without saving tips', async () => {
+    (tipsService.getTips as jest.Mock).mockResolvedValue({ locale: 'fr', saving: [], cultural: [] });
+    (budgetService.getBudget as jest.Mock).mockResolvedValue({
+      destinationId: 'd1',
+      city: 'Barcelone',
+      country: 'Espagne',
+      monthlyTotalMin: 900,
+      monthlyTotalMax: 1300,
+      currency: 'EUR',
+      breakdown: [],
+      tips: [],
+    });
+    const { findByText, queryByText } = renderWithQuery(<BudgetScreen />);
+
+    expect(await findByText('Barcelone · données de référence')).toBeTruthy();
+    await waitFor(() => expect(tipsService.getTips).toHaveBeenCalled());
+    expect(queryByText('💰 Conseils pour économiser')).toBeNull();
   });
 
   it('explains when no estimate exists', async () => {
@@ -197,19 +243,44 @@ describe('GuideScreen', () => {
       destinationId: 'd1',
       city: 'Barcelone',
       country: 'Espagne',
+      locale: 'fr',
+      source: 'curated',
       sections: [{ key: 'transport', title: 'Transports', content: 'T-Casual à 11 €.' }],
       tips: ['Menu del día à midi'],
       keySteps: [{ title: 'Visa', description: 'Préparer le dossier', timing: '-4 mois' }],
       emergencyContacts: { urgences: '112', santé: 'CatSalut' },
       usefulApps: [],
     });
-    const { findByText, getByText, getByLabelText } = renderWithQuery(<GuideScreen />);
+    const { findByText, getByText, getByLabelText, queryByText } = renderWithQuery(<GuideScreen />);
 
     expect(await findByText('Transports')).toBeTruthy();
     expect(getByText('Menu del día à midi')).toBeTruthy();
     expect(getByLabelText('Appeler urgences : 112')).toBeTruthy();
     expect(getByLabelText('santé : CatSalut')).toBeTruthy();
     expect(getByText('Préparer le dossier')).toBeTruthy();
+    expect(await findByText('On dîne après 21 h')).toBeTruthy();
+    expect(queryByText(/rédigé avec l'aide de l'IA/)).toBeNull();
+  });
+
+  it('flags a guide completed by AI', async () => {
+    (guideService.getGuide as jest.Mock).mockResolvedValue({
+      destinationId: 'd1',
+      city: 'Barcelone',
+      country: 'Espagne',
+      locale: 'fr',
+      source: 'mixed',
+      sections: [{ key: 'health', title: 'Santé', content: 'Demande ta carte européenne.' }],
+      tips: [],
+      keySteps: [],
+      emergencyContacts: {},
+      usefulApps: [],
+    });
+    (tipsService.getTips as jest.Mock).mockResolvedValue({ locale: 'fr', saving: [], cultural: [] });
+    const { findByText, queryByText } = renderWithQuery(<GuideScreen />);
+
+    expect(await findByText(/rédigé avec l'aide de l'IA/)).toBeTruthy();
+    await waitFor(() => expect(tipsService.getTips).toHaveBeenCalled());
+    expect(queryByText('🌍 Conseils culturels')).toBeNull();
   });
 });
 
