@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, ScrollView, StyleSheet, Switch, TouchableOpacity, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Pdf from 'react-native-pdf';
@@ -12,6 +12,7 @@ import { ScreenWrapper } from '@/design-system/components/layout/ScreenWrapper';
 import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
+import { useIsOnline } from '@/core/network/network';
 import { useMobilityStore } from '@/features/mobility';
 import type { B2CStackParamList } from '@/navigation/types';
 import { DOCUMENT_CATEGORY_META } from '../categoryMeta';
@@ -40,6 +41,10 @@ export function UploadDocumentScreen() {
   const [category, setCategory] = useState<DocumentCategory>(params.category ?? 'other');
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [completeTask, setCompleteTask] = useState(true);
+  // Travel documents (passport, visa, insurance) are kept offline by default, until changed by hand.
+  const [keepOffline, setKeepOffline] = useState<boolean | null>(null);
+  const keep = keepOffline ?? DOCUMENT_CATEGORY_META[category].suggestsExpiry;
+  const isOnline = useIsOnline();
 
   const maxBytes = usage?.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
   const size = file.size ?? 0;
@@ -50,7 +55,7 @@ export function UploadDocumentScreen() {
         ? 'Ton espace de stockage est plein. Supprime un document pour en ajouter un autre.'
         : null;
   const trimmed = name.trim();
-  const canSubmit = !!mobilityId && trimmed.length > 0 && !sizeError && !upload.isPending;
+  const canSubmit = !!mobilityId && isOnline && trimmed.length > 0 && !sizeError && !upload.isPending;
 
   const submit = () => {
     if (!canSubmit || !mobilityId) return;
@@ -63,6 +68,7 @@ export function UploadDocumentScreen() {
         expiresAt,
         checklistTaskId: taskId ?? null,
         completeTask: !!taskId && completeTask,
+        keepOffline: keep,
       },
       {
         onSuccess: (document) => navigation.replace('DocumentDetail', { documentId: document.id, justAdded: true }),
@@ -129,6 +135,21 @@ export function UploadDocumentScreen() {
           </View>
         ) : null}
 
+        <View style={styles.offline}>
+          <View style={styles.offlineTexts}>
+            <Text variant="bodyMedium" style={styles.offlineLabel}>Disponible hors-ligne</Text>
+            <Text variant="caption" style={styles.privacyText}>
+              Une copie chiffrée sur ce téléphone, même sans réseau à la frontière.
+            </Text>
+          </View>
+          <Switch
+            value={keep}
+            onValueChange={setKeepOffline}
+            accessibilityLabel="Disponible hors-ligne"
+            trackColor={{ true: colors.blue, false: colors.gray200 }}
+          />
+        </View>
+
         <View style={styles.privacy}>
           <Icon name="Lock" size={14} color={colors.gray600} />
           <Text variant="caption" style={styles.privacyText}>
@@ -143,6 +164,10 @@ export function UploadDocumentScreen() {
               Envoi sécurisé… {Math.round(uploadProgress * 100)} %
             </Text>
           </View>
+        ) : null}
+
+        {!isOnline ? (
+          <Text variant="caption" style={styles.error}>Hors connexion : reconnecte-toi pour enregistrer ce document.</Text>
         ) : null}
 
         <Button label="Enregistrer le document" onPress={submit} disabled={!canSubmit} isLoading={upload.isPending} fullWidth />
@@ -165,6 +190,9 @@ const styles = StyleSheet.create({
   taskText: { flex: 1, color: colors.darkBlue },
   taskCheck: { color: colors.darkBlue },
   privacy: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  offline: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  offlineTexts: { flex: 1 },
+  offlineLabel: { color: colors.darkBlue },
   privacyText: { flex: 1, color: colors.gray600 },
   progress: { gap: spacing.xs },
   progressText: { color: colors.gray600, textAlign: 'center' },

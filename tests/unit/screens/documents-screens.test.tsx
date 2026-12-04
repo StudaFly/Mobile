@@ -72,11 +72,11 @@ beforeEach(() => {
 });
 
 describe('DocumentsScreen', () => {
-  it('asks to create a mobility first', () => {
+  it('asks to create a mobility first', async () => {
     useMobilityStore.setState({ activeMobilityId: null });
     renderWithQuery(<DocumentsScreen />);
 
-    fireEvent.press(screen.getByText('Créer ma mobilité'));
+    fireEvent.press(await screen.findByText('Créer ma mobilité'));
     expect(mockNavigation.navigate).toHaveBeenCalledWith('CreateMobility');
     expect(screen.queryByLabelText('Ajouter un document')).toBeNull();
   });

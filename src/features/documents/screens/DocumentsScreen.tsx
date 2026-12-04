@@ -12,16 +12,23 @@ import { Text } from '@/design-system/primitives/Text';
 import { colors, spacing } from '@/design-system/tokens';
 import type { B2CStackParamList } from '@/navigation/types';
 import { CategorySection } from '../components/CategorySection';
+import { DocumentsLockGate } from '../components/DocumentsLockGate';
+import { DocumentsSettingsSheet } from '../components/DocumentsSettingsSheet';
+import { OfflineBanner } from '../components/OfflineBanner';
 import { SourceSheet } from '../components/SourceSheet';
 import { useAddDocument } from '../hooks/useAddDocument';
 import { useDocuments, useDocumentUsage } from '../hooks/useDocuments';
+import { useOfflineDocuments } from '../hooks/useOfflineDocuments';
 import type { UserDocument } from '../types/document.types';
 import { formatFileSize } from '../utils/format';
 
 export function DocumentsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<B2CStackParamList>>();
   const [query, setQuery] = useState('');
-  const { sections, documents, mobilityId, isLoading, isError, refetch, isRefetching } = useDocuments(query);
+  const [settingsVisible, setSettingsVisible] = useState(false);
+  const { sections, documents, mobilityId, isLoading, isError, refetch, isRefetching, isOnline, showingOfflineCopies } =
+    useDocuments(query);
+  const offline = useOfflineDocuments();
   const { data: usage } = useDocumentUsage();
   const add = useAddDocument();
   const searching = query.trim().length > 0;
@@ -61,55 +68,79 @@ export function DocumentsScreen() {
     if (searching && sections.length === 0) {
       return <EmptyState title="Aucun résultat" message={`Aucun document ne correspond à « ${query.trim()} ».`} />;
     }
-    return sections.map((section) => <CategorySection key={section.category} section={section} onOpen={open} />);
+    return sections.map((section) => (
+      <CategorySection
+        key={section.category}
+        section={section}
+        onOpen={open}
+        isAvailableOffline={offline.isAvailable}
+        isOnline={isOnline}
+      />
+    ));
   };
+
+  const back = navigation.canGoBack() ? () => navigation.goBack() : undefined;
 
   return (
     <ScreenWrapper style={styles.screen}>
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          {navigation.canGoBack() ? (
-            <TouchableOpacity onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Retour" hitSlop={8}>
-              <Icon name="ChevronLeft" size={24} color={colors.darkBlue} />
+      <DocumentsLockGate onBack={back}>
+        <View style={styles.header}>
+          <View style={styles.titleRow}>
+            {back ? (
+              <TouchableOpacity onPress={back} accessibilityRole="button" accessibilityLabel="Retour" hitSlop={8}>
+                <Icon name="ChevronLeft" size={24} color={colors.darkBlue} />
+              </TouchableOpacity>
+            ) : null}
+            <View style={styles.titles}>
+              <Text style={styles.title} accessibilityRole="header">Documents</Text>
+              <Text variant="caption" style={styles.subtitle}>Stockage sécurisé · Accès hors-ligne</Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setSettingsVisible(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Sécurité des documents"
+              hitSlop={8}
+            >
+              <Icon name="ShieldCheck" size={22} color={colors.darkBlue} />
             </TouchableOpacity>
+          </View>
+          {mobilityId && documents.length > 0 ? (
+            <SearchBar value={query} onChangeText={setQuery} placeholder="Rechercher un document..." />
           ) : null}
-          <View>
-            <Text style={styles.title} accessibilityRole="header">Documents</Text>
-            <Text variant="caption" style={styles.subtitle}>Stockage sécurisé · Accès hors-ligne</Text>
-          </View>
         </View>
-        {mobilityId && documents.length > 0 ? (
-          <SearchBar value={query} onChangeText={setQuery} placeholder="Rechercher un document..." />
-        ) : null}
-      </View>
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          mobilityId ? <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} /> : undefined
-        }
-      >
-        {renderContent()}
-        {usage && mobilityId && !isLoading && !isError ? (
-          <View style={styles.usage}>
-            <Icon name="Lock" size={12} color={colors.gray400} />
-            <Text variant="caption" style={styles.usageText}>
-              Chiffré · {formatFileSize(usage.usedBytes)} utilisés sur {formatFileSize(usage.quotaBytes)}
-            </Text>
-          </View>
-        ) : null}
-      </ScrollView>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            mobilityId ? <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} /> : undefined
+          }
+        >
+          {mobilityId && (!isOnline || showingOfflineCopies) ? (
+            <OfflineBanner count={offline.count} serverDown={isOnline} />
+          ) : null}
+          {renderContent()}
+          {usage && isOnline && mobilityId && !isLoading && !isError ? (
+            <View style={styles.usage}>
+              <Icon name="Lock" size={12} color={colors.gray400} />
+              <Text variant="caption" style={styles.usageText}>
+                Chiffré · {formatFileSize(usage.usedBytes)} utilisés sur {formatFileSize(usage.quotaBytes)}
+              </Text>
+            </View>
+          ) : null}
+        </ScrollView>
 
-      {mobilityId ? (
-        <FAB
-          variant="primary"
-          onPress={add.open}
-          disabled={add.isPicking}
-          accessibilityLabel="Ajouter un document"
-        />
-      ) : null}
-      <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} />
+        {mobilityId ? (
+          <FAB
+            variant="primary"
+            onPress={add.open}
+            disabled={add.isPicking || !isOnline}
+            accessibilityLabel={isOnline ? 'Ajouter un document' : 'Ajouter un document (connexion requise)'}
+          />
+        ) : null}
+        <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} />
+        <DocumentsSettingsSheet visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
+      </DocumentsLockGate>
     </ScreenWrapper>
   );
 }
@@ -126,6 +157,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.gray100,
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  titles: { flex: 1 },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '800', color: colors.darkBlue },
   subtitle: { color: colors.gray400 },
   content: { padding: spacing.lg - 4, paddingBottom: 110, flexGrow: 1 },

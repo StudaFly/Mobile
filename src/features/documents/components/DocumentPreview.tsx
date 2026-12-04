@@ -11,10 +11,12 @@ interface DocumentPreviewProps {
   status: 'loading' | 'ready' | 'error';
   onRetry?: () => void;
   height?: number;
+  /** Replaces the generic error text (e.g. offline without a copy). */
+  errorMessage?: string;
 }
 
 /** In-app viewer: the file never leaves the app (no external viewer, no share sheet). */
-export function DocumentPreview({ uri, mimeType, status, onRetry, height = 360 }: DocumentPreviewProps) {
+export function DocumentPreview({ uri, mimeType, status, onRetry, height = 360, errorMessage }: DocumentPreviewProps) {
   const [renderFailed, setRenderFailed] = useState(false);
   const failed = status === 'error' || renderFailed;
 
@@ -22,8 +24,8 @@ export function DocumentPreview({ uri, mimeType, status, onRetry, height = 360 }
     <View style={[styles.frame, { height }]}>
       {failed ? (
         <View style={styles.center}>
-          <Text variant="body" style={styles.error}>Impossible d'afficher le document.</Text>
-          {onRetry ? (
+          <Text variant="body" style={styles.error}>{errorMessage ?? "Impossible d'afficher le document."}</Text>
+          {onRetry && !errorMessage ? (
             <Button
               label="Réessayer"
               variant="secondary"

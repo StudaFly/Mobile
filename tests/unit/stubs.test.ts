@@ -77,7 +77,8 @@ describe('Empty hooks', () => {
   });
 
   it('useOfflineDocuments is callable', () => {
-    expect(() => useOfflineDocuments()).not.toThrow();
+    const { result } = renderHook(() => useOfflineDocuments());
+    expect(result.current.count).toBe(0);
   });
 
   it('useJourJ is callable', () => {

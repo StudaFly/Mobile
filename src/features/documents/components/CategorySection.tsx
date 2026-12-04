@@ -10,9 +10,11 @@ import { DocumentCard } from './DocumentCard';
 interface CategorySectionProps {
   section: DocumentSection;
   onOpen: (document: UserDocument) => void;
+  isAvailableOffline?: (documentId: string) => boolean;
+  isOnline?: boolean;
 }
 
-export function CategorySection({ section, onOpen }: CategorySectionProps) {
+export function CategorySection({ section, onOpen, isAvailableOffline = () => false, isOnline = true }: CategorySectionProps) {
   const meta = DOCUMENT_CATEGORY_META[section.category];
   const count = section.documents.length;
 
@@ -38,7 +40,13 @@ export function CategorySection({ section, onOpen }: CategorySectionProps) {
       ) : (
         <View style={styles.list}>
           {section.documents.map((document) => (
-            <DocumentCard key={document.id} document={document} onPress={onOpen} />
+            <DocumentCard
+              key={document.id}
+              document={document}
+              onPress={onOpen}
+              availableOffline={isAvailableOffline(document.id)}
+              unavailable={!isOnline && !isAvailableOffline(document.id)}
+            />
           ))}
         </View>
       )}
