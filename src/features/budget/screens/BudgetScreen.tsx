@@ -8,12 +8,15 @@ import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
 import { getApiErrorMessage } from '@/core/api/errors';
 import type { B2CNavigationProp } from '@/navigation/types';
+import { useDestinationTips } from '@/features/guide';
 import { useBudget } from '../hooks/useBudget';
+import { SavingTipCard } from '../components/SavingTipCard';
 import { BUDGET_CATEGORY_STYLE, BudgetCategoryRow, formatAmount } from '../components/BudgetCategoryRow';
 
 export function BudgetScreen() {
   const navigation = useNavigation<B2CNavigationProp>();
   const { data: budget, mobility, isLoading, isError, error, refetch, isRefetching } = useBudget();
+  const { data: tips } = useDestinationTips();
 
   if (!isLoading && !mobility) {
     return (
@@ -109,6 +112,7 @@ export function BudgetScreen() {
               <Text variant="body" style={styles.tipText}>💡 {tip}</Text>
             </View>
           ))}
+          <SavingTipCard tips={tips?.saving ?? []} />
           <Text variant="caption" style={styles.disclaimer}>
             Estimation indicative pour un étudiant (colocation ou studio), hors frais de départ.
           </Text>

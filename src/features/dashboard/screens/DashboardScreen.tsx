@@ -11,6 +11,8 @@ import { useReference } from '@/core/reference';
 import { splitName } from '@/features/auth';
 import type { B2CNavigationProp } from '@/navigation/types';
 import { useDashboard } from '../hooks/useDashboard';
+import { useDailyTip } from '../hooks/useDailyTip';
+import { DailyTipCard } from '../components/DailyTipCard';
 import { WelcomeHeader } from '../components/WelcomeHeader';
 import { NextDeadlines } from '../components/NextDeadlines';
 import { GlobalProgress } from '../components/GlobalProgress';
@@ -43,6 +45,7 @@ export function DashboardScreen() {
   } = useDashboard();
 
   const { mobilityTypeLabel } = useReference();
+  const { data: dailyTip } = useDailyTip();
   const firstName = user ? splitName(user.name).firstName : '';
 
   if (!mobilityId) {
@@ -96,6 +99,7 @@ export function DashboardScreen() {
 
         <View style={styles.body}>
           <SchoolBanner />
+          <DailyTipCard tip={dailyTip?.tip} />
           <NextDeadlines
             tasks={nextTasks}
             onPressTask={() => navigation.navigate('Checklist')}

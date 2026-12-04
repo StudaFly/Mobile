@@ -11,13 +11,18 @@ import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { getApiErrorMessage } from '@/core/api/errors';
 import type { B2CNavigationProp } from '@/navigation/types';
 import { useGuide } from '../hooks/useGuide';
+import { useDestinationTips } from '../hooks/useDestinationTips';
 import { GuideSectionCard } from '../components/GuideSectionCard';
+import { AiContentNotice } from '../components/AiContentNotice';
+import { CulturalTipItem } from '../components/CulturalTipItem';
 
 const PHONE_NUMBER = /^\+?[\d\s.-]{2,}$/;
 
 export function GuideScreen() {
   const navigation = useNavigation<B2CNavigationProp>();
   const { data: guide, mobility, isLoading, isError, error, refetch, isRefetching } = useGuide();
+  const { data: tips } = useDestinationTips();
+  const culturalTips = tips?.cultural ?? [];
 
   const header = (
     <View style={styles.header}>
@@ -75,9 +80,19 @@ export function GuideScreen() {
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} />}
         >
+          <AiContentNotice source={guide.source} />
           {guide.sections.map((section) => (
             <GuideSectionCard key={section.key} section={section} />
           ))}
+
+          {culturalTips.length > 0 && (
+            <View style={styles.card}>
+              <Text variant="bodyMedium" style={styles.cardTitle} accessibilityRole="header">🌍 Conseils culturels</Text>
+              {culturalTips.map((tip) => (
+                <CulturalTipItem key={tip} tip={tip} />
+              ))}
+            </View>
+          )}
 
           {guide.keySteps.length > 0 && (
             <View style={styles.card}>
