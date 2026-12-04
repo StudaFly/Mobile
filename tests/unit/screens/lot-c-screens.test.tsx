@@ -58,7 +58,6 @@ import { GuideScreen } from '../../../src/features/guide/screens/GuideScreen';
 import { ProfileScreen } from '../../../src/features/profile/screens/ProfileScreen';
 import { EditProfileScreen } from '../../../src/features/profile/screens/EditProfileScreen';
 import { DocumentsScreen } from '../../../src/features/documents/screens/DocumentsScreen';
-import { JourJScreen } from '../../../src/features/jourj/screens/JourJScreen';
 
 const user: AuthUser = {
   id: 'u1',
@@ -200,10 +199,11 @@ describe('BudgetScreen', () => {
       ],
       tips: [],
     });
-    const { findByText, getAllByText } = renderWithQuery(<BudgetScreen />);
+    const { findByText, getAllByText, getByText } = renderWithQuery(<BudgetScreen />);
 
     expect(await findByText('Barcelone · données de référence')).toBeTruthy();
-    expect(budgetService.getBudget).toHaveBeenCalledWith('d1');
+    expect(budgetService.getBudget).toHaveBeenCalledWith('d1', 'standard');
+    expect(getByText('Estimation')).toBeTruthy();
     expect(getAllByText('Logement').length).toBeGreaterThan(0);
     expect(getAllByText('Nourriture').length).toBeGreaterThan(0);
     expect(await findByText(/sur 6 mois/)).toBeTruthy();
@@ -228,6 +228,33 @@ describe('BudgetScreen', () => {
     expect(await findByText('Barcelone · données de référence')).toBeTruthy();
     await waitFor(() => expect(tipsService.getTips).toHaveBeenCalled());
     expect(queryByText('💰 Conseils pour économiser')).toBeNull();
+  });
+
+  it('updates the estimate when the lifestyle changes', async () => {
+    (budgetService.getBudget as jest.Mock).mockImplementation((_id: string, lifestyle: string) =>
+      Promise.resolve({
+        destinationId: 'd1',
+        city: 'Barcelone',
+        country: 'Espagne',
+        lifestyle,
+        monthlyTotalMin: lifestyle === 'comfort' ? 1308 : 900,
+        monthlyTotalMax: lifestyle === 'comfort' ? 1746 : 1300,
+        currency: 'EUR',
+        breakdown: [{ key: 'housing', label: 'Logement', amountMin: 500, amountMax: 850, currency: 'EUR' }],
+        tips: [],
+      }),
+    );
+    const { findByText, getByLabelText, getByText } = renderWithQuery(<BudgetScreen />);
+    expect(await findByText('Barcelone · données de référence')).toBeTruthy();
+
+    fireEvent.press(getByLabelText('Style de vie Confort'));
+
+    await waitFor(() => expect(budgetService.getBudget).toHaveBeenLastCalledWith('d1', 'comfort'));
+    await waitFor(() =>
+      expect(getByLabelText('Style de vie Confort').props.accessibilityState).toEqual({ checked: true, selected: true }),
+    );
+    expect(await findByText(/1\s?308/)).toBeTruthy();
+    expect(getByText('Prends la carte jeune')).toBeTruthy();
   });
 
   it('explains when no estimate exists', async () => {
@@ -352,7 +379,6 @@ describe('EditProfileScreen', () => {
 describe('Coming soon screens', () => {
   it.each([
     ['Documents', DocumentsScreen],
-    ['Jour J', JourJScreen],
   ])('%s explains the feature is not available yet', (_name, Screen) => {
     const { getByText, getByLabelText } = renderWithQuery(<Screen />);
     expect(getByText('Bientôt disponible 🚧')).toBeTruthy();

@@ -63,3 +63,25 @@ jest.mock('expo-notifications', () => ({
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   useLastNotificationResponse: jest.fn(() => null),
 }));
+
+// Native MMKV storage: unavailable under Jest, replaced by an in-memory store.
+jest.mock('react-native-mmkv', () => ({
+  createMMKV: () => {
+    const items = new Map<string, unknown>();
+    return {
+      getString: (key: string) => {
+        const value = items.get(key);
+        return typeof value === 'string' ? value : undefined;
+      },
+      getBoolean: (key: string) => {
+        const value = items.get(key);
+        return typeof value === 'boolean' ? value : undefined;
+      },
+      set: (key: string, value: unknown) => {
+        items.set(key, value);
+      },
+      remove: (key: string) => items.delete(key),
+      clearAll: () => items.clear(),
+    };
+  },
+}));

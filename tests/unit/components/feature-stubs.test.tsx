@@ -38,9 +38,6 @@ import { CreateProfileScreen } from '../../../src/features/profile/screens/Creat
 import { OnboardingScreen } from '../../../src/features/auth/screens/OnboardingScreen';
 import { SplashScreen } from '../../../src/features/auth/screens/SplashScreen';
 
-// Budget
-import { LifestyleSlider } from '../../../src/features/budget/components/LifestyleSlider';
-
 // Checklist
 import { TaskCard } from '../../../src/features/checklist/components/TaskCard';
 import { TaskCategoryTabs, ChecklistTab } from '../../../src/features/checklist/components/TaskCategoryTabs';
@@ -53,9 +50,6 @@ import { ChecklistScreen } from '../../../src/features/checklist/screens/Checkli
 import { DocumentCard } from '../../../src/features/documents/components/DocumentCard';
 import { DocumentUploader } from '../../../src/features/documents/components/DocumentUploader';
 import { OfflineIndicator } from '../../../src/features/documents/components/OfflineIndicator';
-
-// JourJ
-import { DepartureStep } from '../../../src/features/jourj/components/DepartureStep';
 
 // Profile
 
@@ -76,11 +70,9 @@ const createQueryWrapper = () => {
 
 // Stubs that need no special props (auth components excluded — they have dedicated tests)
 const stubs = [
-  ['LifestyleSlider', LifestyleSlider],
   ['DocumentCard', DocumentCard],
   ['DocumentUploader', DocumentUploader],
   ['OfflineIndicator', OfflineIndicator],
-  ['DepartureStep', DepartureStep],
 ] as const;
 
 describe('Feature stub components render without crashing', () => {
