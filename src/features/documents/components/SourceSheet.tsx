@@ -17,11 +17,13 @@ interface SourceSheetProps {
   visible: boolean;
   onClose: () => void;
   onSelect: (source: UploadSource) => void;
+  /** The sheet is fully closed (iOS): see useAddDocument. */
+  onDismiss?: () => void;
 }
 
-export function SourceSheet({ visible, onClose, onSelect }: SourceSheetProps) {
+export function SourceSheet({ visible, onClose, onSelect, onDismiss }: SourceSheetProps) {
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Ajouter un document">
+    <BottomSheet visible={visible} onClose={onClose} onDismiss={onDismiss} title="Ajouter un document">
       <View style={styles.list}>
         {SOURCES.map((source) => (
           <TouchableOpacity

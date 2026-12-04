@@ -59,7 +59,7 @@ export function TaskDocuments({ task }: TaskDocumentsProps) {
           </Text>
         </TouchableOpacity>
       ) : null}
-      <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} />
+      <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} onDismiss={add.onSheetDismissed} />
     </View>
   );
 }

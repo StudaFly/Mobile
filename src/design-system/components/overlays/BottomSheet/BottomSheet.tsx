@@ -9,14 +9,16 @@ interface BottomSheetProps {
   onClose: () => void;
   title?: string;
   children?: React.ReactNode;
+  /** iOS: called once the closing animation is over (another screen can then be presented). */
+  onDismiss?: () => void;
 }
 
 /** Panel sliding from the bottom over a dimmed backdrop (tap outside or back button closes). */
-export function BottomSheet({ visible, onClose, title, children }: BottomSheetProps) {
+export function BottomSheet({ visible, onClose, title, children, onDismiss }: BottomSheetProps) {
   // Context read directly: works without a provider too (tests, isolated previews).
   const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={styles.root}>
         <Pressable
           style={styles.backdrop}

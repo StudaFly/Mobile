@@ -1,9 +1,10 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, Modal } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import DocumentScanner from 'react-native-document-scanner-plugin';
 
 const mockNavigation = { navigate: jest.fn(), goBack: jest.fn(), replace: jest.fn(), canGoBack: () => true };
 let mockRouteParams: Record<string, unknown> = {};
@@ -33,6 +34,14 @@ import { DocumentDetailScreen } from '../../../src/features/documents/screens/Do
 import { UploadDocumentScreen } from '../../../src/features/documents/screens/UploadDocumentScreen';
 import { TaskDocuments } from '../../../src/features/documents/components/TaskDocuments';
 import type { UserDocument } from '../../../src/features/documents/types/document.types';
+
+/** Picks a source in the sheet, then ends its closing animation (iOS opens the source only then). */
+async function chooseSource(label: string) {
+  await act(async () => fireEvent.press(screen.getByLabelText(label)));
+  await act(async () => {
+    screen.UNSAFE_getAllByType(Modal).forEach((modal) => modal.props.onDismiss?.());
+  });
+}
 
 const service = documentsService as unknown as Record<keyof typeof documentsService, jest.Mock>;
 
@@ -130,7 +139,7 @@ describe('DocumentsScreen', () => {
     renderWithQuery(<DocumentsScreen />);
 
     fireEvent.press(screen.getByLabelText('Ajouter un document'));
-    await act(async () => fireEvent.press(screen.getByLabelText('Importer un fichier')));
+    await chooseSource('Importer un fichier');
 
     expect(mockNavigation.navigate).toHaveBeenCalledWith('UploadDocument', {
       file: { uri: 'file:///cache/a.pdf', name: 'Attestation.pdf', mimeType: 'application/pdf', size: 1024 },
@@ -144,9 +153,30 @@ describe('DocumentsScreen', () => {
     renderWithQuery(<DocumentsScreen />);
 
     fireEvent.press(screen.getByLabelText('Ajouter un document'));
-    await act(async () => fireEvent.press(screen.getByLabelText('Prendre une photo')));
+    await chooseSource('Prendre une photo');
 
     expect(alert).toHaveBeenCalledWith('Accès refusé', expect.stringContaining('appareil photo'), expect.any(Array));
+    expect(mockNavigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it('opens the scanner only once the sheet is closed (iOS), and frees the + after a cancel', async () => {
+    service.list.mockResolvedValue([]);
+    const scan = DocumentScanner.scanDocument as jest.Mock;
+    scan.mockClear();
+    renderWithQuery(<DocumentsScreen />);
+
+    fireEvent.press(screen.getByLabelText('Ajouter un document'));
+    await act(async () => fireEvent.press(screen.getByLabelText('Scanner un document')));
+    // Still closing: presenting now would be dismissed along with the sheet.
+    expect(scan).not.toHaveBeenCalled();
+
+    await act(async () => {
+      screen.UNSAFE_getAllByType(Modal).forEach((modal) => modal.props.onDismiss?.());
+    });
+    expect(scan).toHaveBeenCalledTimes(1);
+    await waitFor(() =>
+      expect(screen.getByLabelText('Ajouter un document')).not.toBeDisabled(),
+    );
     expect(mockNavigation.navigate).not.toHaveBeenCalled();
   });
 });
@@ -288,7 +318,7 @@ describe('TaskDocuments', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('DocumentDetail', { documentId: 'doc-1' });
 
     fireEvent.press(screen.getByText('Ajouter un autre document'));
-    await act(async () => fireEvent.press(screen.getByLabelText('Importer un fichier')));
+    await chooseSource('Importer un fichier');
     expect(mockNavigation.navigate).toHaveBeenCalledWith('UploadDocument', expect.objectContaining({
       category: 'identity',
       taskId: 'task-1',

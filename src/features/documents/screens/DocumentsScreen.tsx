@@ -138,7 +138,7 @@ export function DocumentsScreen() {
             accessibilityLabel={isOnline ? 'Ajouter un document' : 'Ajouter un document (connexion requise)'}
           />
         ) : null}
-        <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} />
+        <SourceSheet visible={add.sheetVisible} onClose={add.close} onSelect={add.select} onDismiss={add.onSheetDismissed} />
         <DocumentsSettingsSheet visible={settingsVisible} onClose={() => setSettingsVisible(false)} />
       </DocumentsLockGate>
     </ScreenWrapper>
