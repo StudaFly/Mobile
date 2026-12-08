@@ -11,8 +11,8 @@ import { linking } from './linking';
 import { RootStackParamList } from './types';
 import { secureStorage } from '@/core/storage/secureStorage';
 import { onSessionExpired } from '@/core/api/client';
-import { getApiErrorStatus } from '@/core/api/errors';
-import { clearLocalSession, userService } from '@/features/auth';
+import { getApiErrorStatus, isNetworkError } from '@/core/api/errors';
+import { clearLocalSession, loadSessionSnapshot, saveSessionSnapshot, userService } from '@/features/auth';
 import { mobilityService, useMobilityStore } from '@/features/mobility';
 import { navigationRef } from './navigationRef';
 
@@ -21,7 +21,9 @@ export { navigationRef };
 
 export function RootNavigator() {
   const { isAuthenticated, accountType, user, setUser } = useAuthStore();
+  const activeMobilityId = useMobilityStore((s) => s.activeMobilityId);
   const pendingInvitation = useInvitationStore((s) => s.pendingToken);
+  const setActiveMobilityId = useMobilityStore((s) => s.setActiveMobilityId);
   const setLoaded = useMobilityStore((s) => s.setLoaded);
   const mobilityLoadedFor = useMobilityStore((s) => s.loadedForUserId);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
@@ -39,7 +41,17 @@ export function RootNavigator() {
         }
       } catch (err) {
         const status = getApiErrorStatus(err);
-        if (status === 401 || status === 403) clearLocalSession();
+        if (status === 401 || status === 403) {
+          clearLocalSession();
+        } else if (isNetworkError(err)) {
+          // No network: open with the last known profile (offline documents stay reachable).
+          const token = await secureStorage.getToken();
+          const snapshot = token ? loadSessionSnapshot() : null;
+          if (token && snapshot) {
+            setUser(snapshot.user, token);
+            if (snapshot.activeMobilityId) setActiveMobilityId(snapshot.activeMobilityId);
+          }
+        }
       } finally {
         setIsBootstrapping(false);
       }
@@ -98,6 +110,10 @@ export function RootNavigator() {
       subscription.remove();
     };
   }, [studentId, setLoaded]);
+
+  useEffect(() => {
+    if (isAuthenticated && user) saveSessionSnapshot(user, activeMobilityId);
+  }, [isAuthenticated, user, activeMobilityId]);
 
   useEffect(() => {
     if (isAuthenticated && pendingInvitation && navigationRef.isReady()) {

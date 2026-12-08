@@ -18,3 +18,8 @@ export function getApiErrorMessage(err: unknown, fallback = 'Une erreur est surv
   }
   return err instanceof Error && err.message ? err.message : fallback;
 }
+
+/** No answer at all (offline, timeout, unreachable server), as opposed to an HTTP error. */
+export function isNetworkError(err: unknown): boolean {
+  return axios.isAxiosError(err) && !err.response;
+}

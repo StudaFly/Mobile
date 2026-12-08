@@ -1,15 +1,11 @@
-jest.mock('expo-secure-store', () => ({
-  getItemAsync: jest.fn(),
-  setItemAsync: jest.fn(),
-  deleteItemAsync: jest.fn(),
-}));
 jest.mock('../../../src/features/auth/services/auth.service', () => ({
   authService: { logout: jest.fn() },
 }));
 
 import { queryClient } from '../../../src/core/api/queryClient';
 import { authService } from '../../../src/features/auth/services/auth.service';
-import { clearLocalSession, logout, onBeforeLogout } from '../../../src/features/auth/session';
+import { clearLocalSession, logout, onBeforeLogout, onClearSession } from '../../../src/features/auth/session';
+import { loadSessionSnapshot, saveSessionSnapshot } from '../../../src/features/auth/offlineSession';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';
 import type { AuthUser } from '../../../src/features/auth/types/auth.types';
@@ -95,5 +91,31 @@ describe('session', () => {
     signIn();
     await logout();
     expect(calls).toEqual(['api logout']);
+  });
+
+  it('runs the clear-session hooks (even after a failing one) and empties the encrypted cache', () => {
+    signIn();
+    saveSessionSnapshot(user, 'm1');
+    const calls: string[] = [];
+    const removeFailing = onClearSession(() => {
+      throw new Error('boom');
+    });
+    const removeOk = onClearSession(() => calls.push('wiped'));
+
+    clearLocalSession();
+
+    expect(calls).toEqual(['wiped']);
+    expect(loadSessionSnapshot()).toBeNull();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+
+    removeOk();
+    removeFailing();
+    clearLocalSession();
+    expect(calls).toEqual(['wiped']);
+  });
+
+  it('keeps the last profile for an offline start', () => {
+    saveSessionSnapshot(user, 'm1');
+    expect(loadSessionSnapshot()).toEqual({ user, activeMobilityId: 'm1' });
   });
 });

@@ -57,7 +57,6 @@ import { BudgetScreen } from '../../../src/features/budget/screens/BudgetScreen'
 import { GuideScreen } from '../../../src/features/guide/screens/GuideScreen';
 import { ProfileScreen } from '../../../src/features/profile/screens/ProfileScreen';
 import { EditProfileScreen } from '../../../src/features/profile/screens/EditProfileScreen';
-import { DocumentsScreen } from '../../../src/features/documents/screens/DocumentsScreen';
 import { PREMIUM_AI_HINTS } from '../../../src/features/guide/components/PremiumAiHint';
 
 const user: AuthUser = {
@@ -495,16 +494,5 @@ describe('EditProfileScreen', () => {
     );
     await waitFor(() => expect(mockNavigation.goBack).toHaveBeenCalled());
     expect(useAuthStore.getState().user?.name).toBe('Lucas Durand');
-  });
-});
-
-describe('Coming soon screens', () => {
-  it.each([
-    ['Documents', DocumentsScreen],
-  ])('%s explains the feature is not available yet', (_name, Screen) => {
-    const { getByText, getByLabelText } = renderWithQuery(<Screen />);
-    expect(getByText('Bientôt disponible 🚧')).toBeTruthy();
-    fireEvent.press(getByLabelText('Retour'));
-    expect(mockNavigation.goBack).toHaveBeenCalled();
   });
 });

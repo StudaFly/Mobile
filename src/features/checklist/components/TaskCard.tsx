@@ -14,6 +14,7 @@ import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { Task, TaskCategory } from '../types/task.types';
 import { useReference } from '@/core/reference';
 import { AiBadge } from '@/features/guide/components/AiBadge';
+import { TaskDocuments } from '@/features/documents';
 
 
 const DELETE_BUTTON_WIDTH = 88;
@@ -52,7 +53,7 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const links = task.links ?? [];
-  const hasDetails = !!(task.description || task.deadline || links.length);
+  const hasDetails = !!(task.description || task.deadline || links.length || task.documentCategory);
 
   const categoryColor = CATEGORY_COLORS[task.category];
   const iconName = CATEGORY_ICONS[task.category];
@@ -224,6 +225,7 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
                   ))}
                 </View>
               )}
+              <TaskDocuments task={task} />
             </View>
           )}
         </Animated.View>

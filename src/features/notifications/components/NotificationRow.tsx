@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { AlarmClock, AlertTriangle, Bell, CalendarClock, School, Trash2, UserCheck } from 'lucide-react-native';
+import { AlarmClock, AlertTriangle, Bell, CalendarClock, FileClock, FileX, School, Trash2, UserCheck } from 'lucide-react-native';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, spacing } from '@/design-system/tokens';
 import type { AppNotification } from '../types/notification.types';
@@ -12,6 +12,8 @@ const ICONS: Record<string, typeof Bell> = {
   task_overdue: AlertTriangle,
   organization_invitation: School,
   invitation_accepted: UserCheck,
+  document_expiring: FileClock,
+  document_expired: FileX,
 };
 
 interface NotificationRowProps {
@@ -22,7 +24,7 @@ interface NotificationRowProps {
 
 export function NotificationRow({ notification, onPress, onDelete }: NotificationRowProps) {
   const Icon = ICONS[notification.type] ?? Bell;
-  const overdue = notification.type === 'task_overdue';
+  const overdue = notification.type === 'task_overdue' || notification.type === 'document_expired';
   const unread = !notification.isRead;
 
   return (

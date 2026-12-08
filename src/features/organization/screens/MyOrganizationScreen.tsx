@@ -70,7 +70,7 @@ export function MyOrganizationScreen() {
           <View style={styles.card}>
             <SchoolBanner />
             <Text variant="caption" style={styles.muted}>
-              Ton équipe Relations Internationales suit ta progression, sans jamais accéder au contenu de tes documents.
+              Ton équipe Relations Internationales suit ta progression, sans jamais accéder à tes documents.
             </Text>
             <Button label="Quitter l'établissement" variant="danger" onPress={confirmLeave} isLoading={leave.isPending} />
           </View>

@@ -68,11 +68,16 @@ describe('Empty hooks', () => {
   });
 
   it('useDocuments is callable', () => {
-    expect(() => useDocuments()).not.toThrow();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client: queryClient }, children);
+    const { result } = renderHook(() => useDocuments(), { wrapper });
+    expect(result.current.sections).toBeDefined();
   });
 
   it('useOfflineDocuments is callable', () => {
-    expect(() => useOfflineDocuments()).not.toThrow();
+    const { result } = renderHook(() => useOfflineDocuments());
+    expect(result.current.count).toBe(0);
   });
 
 });

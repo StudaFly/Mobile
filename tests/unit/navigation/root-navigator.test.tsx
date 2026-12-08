@@ -6,6 +6,8 @@ jest.mock('../../../src/features/auth', () => ({
   useAuthStore: jest.fn(),
   userService: { getMe: jest.fn(() => Promise.resolve({ id: 'u1' })) },
   clearLocalSession: jest.fn(),
+  loadSessionSnapshot: jest.fn(() => null),
+  saveSessionSnapshot: jest.fn(),
   WebOnlyScreen: () => {
     const { Text: T } = jest.requireActual('react-native');
     return <T>web only</T>;

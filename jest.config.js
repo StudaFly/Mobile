@@ -5,6 +5,10 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.expo/'],
   testMatch: ['**/tests/unit/**/*.test.{ts,tsx}'],
+  // CI runners start with an empty transform cache and instrument for coverage: the first
+  // test of a screen file pays for transforming all its modules (≈1.3 s locally, several
+  // times more on GitHub). 5 s (default) is too tight there.
+  testTimeout: 20_000,
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.types.ts',

@@ -47,8 +47,6 @@ import { ChecklistScreen } from '../../../src/features/checklist/screens/Checkli
 // Dashboard
 
 // Documents
-import { DocumentCard } from '../../../src/features/documents/components/DocumentCard';
-import { DocumentUploader } from '../../../src/features/documents/components/DocumentUploader';
 import { OfflineIndicator } from '../../../src/features/documents/components/OfflineIndicator';
 
 // Profile
@@ -70,8 +68,6 @@ const createQueryWrapper = () => {
 
 // Stubs that need no special props (auth components excluded — they have dedicated tests)
 const stubs = [
-  ['DocumentCard', DocumentCard],
-  ['DocumentUploader', DocumentUploader],
   ['OfflineIndicator', OfflineIndicator],
 ] as const;
 

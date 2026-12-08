@@ -1,6 +1,7 @@
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { CompositeNavigationProp, NavigatorScreenParams } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { DocumentCategory, PickedFile } from '@/features/documents';
 
 export type RootStackParamList = {
   Auth: undefined;
@@ -29,6 +30,8 @@ export type B2CTabParamList = {
 export type B2CStackParamList = {
   Tabs: NavigatorScreenParams<B2CTabParamList> | undefined;
   Documents: undefined;
+  DocumentDetail: { documentId: string; justAdded?: boolean };
+  UploadDocument: { file: PickedFile; category?: DocumentCategory; taskId?: string; taskTitle?: string };
   Guide: undefined;
   JourJ: undefined;
   EditProfile: undefined;

@@ -1,4 +1,5 @@
 import { queryClient } from '@/core/api/queryClient';
+import { secureCache } from '@/core/storage/secureCache';
 import { useMobilityStore } from '@/features/mobility';
 import { authService } from './services/auth.service';
 import { googleSignInService } from './services/googleSignIn.service';
@@ -18,7 +19,28 @@ export function onBeforeLogout(hook: BeforeLogoutHook): () => void {
   return () => beforeLogoutHooks.delete(hook);
 }
 
+type ClearSessionHook = () => void;
+
+const clearSessionHooks = new Set<ClearSessionHook>();
+
+/**
+ * Runs `hook` whenever the session ends on this phone: logout, expired session, deleted
+ * account (e.g. the documents feature wipes its offline copies). Returns its remover.
+ */
+export function onClearSession(hook: ClearSessionHook): () => void {
+  clearSessionHooks.add(hook);
+  return () => clearSessionHooks.delete(hook);
+}
+
 export function clearLocalSession(): void {
+  clearSessionHooks.forEach((hook) => {
+    try {
+      hook();
+    } catch {
+      // A cleanup failure must never keep the session open.
+    }
+  });
+  secureCache.clearAll();
   void googleSignInService.signOut();
   useAuthStore.getState().clearAuth();
   useMobilityStore.getState().reset();

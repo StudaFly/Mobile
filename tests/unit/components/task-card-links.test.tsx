@@ -3,6 +3,11 @@ import { Linking } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: jest.fn() }),
+}));
+
 jest.mock('../../../src/core/api/client', () => ({
   __esModule: true,
   default: { post: jest.fn(), get: jest.fn() },

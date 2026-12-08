@@ -174,11 +174,15 @@ describe('ModalHeader', () => {
 });
 
 describe('BottomSheet', () => {
-  it('renders children', () => {
-    const { getByText } = render(
-      <BottomSheet><Text>Sheet content</Text></BottomSheet>
+  it('renders its title and children and closes from the backdrop', () => {
+    const onClose = jest.fn();
+    const { getByText, getByLabelText } = render(
+      <BottomSheet visible onClose={onClose} title="Ajouter"><Text>Sheet content</Text></BottomSheet>
     );
     expect(getByText('Sheet content')).toBeDefined();
+    expect(getByText('Ajouter')).toBeDefined();
+    fireEvent.press(getByLabelText('Fermer'));
+    expect(onClose).toHaveBeenCalled();
   });
 });
 
@@ -234,9 +238,16 @@ describe('Form stubs', () => {
     expect(UNSAFE_root).toBeDefined();
   });
 
-  it('SearchBar renders', () => {
-    const { UNSAFE_root } = render(<SearchBar />);
-    expect(UNSAFE_root).toBeDefined();
+  it('SearchBar edits and clears its value', () => {
+    const onChangeText = jest.fn();
+    const { getByLabelText, rerender } = render(
+      <SearchBar value="" onChangeText={onChangeText} placeholder="Rechercher un document..." />
+    );
+    fireEvent.changeText(getByLabelText('Rechercher un document...'), 'visa');
+    expect(onChangeText).toHaveBeenCalledWith('visa');
+    rerender(<SearchBar value="visa" onChangeText={onChangeText} placeholder="Rechercher un document..." />);
+    fireEvent.press(getByLabelText('Effacer la recherche'));
+    expect(onChangeText).toHaveBeenLastCalledWith('');
   });
 
   it('Select renders', () => {

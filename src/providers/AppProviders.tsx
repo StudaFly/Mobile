@@ -6,6 +6,11 @@ import { ThemeProvider } from './ThemeProvider';
 import { NotificationProvider } from './NotificationProvider';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ApiStatusBanner } from './ApiStatusBanner';
+import { startNetworkMonitoring } from '@/core/network/network';
+import { setupDocumentsSecurity } from '@/features/documents';
+
+startNetworkMonitoring();
+setupDocumentsSecurity();
 
 export function AppProviders() {
   return (
