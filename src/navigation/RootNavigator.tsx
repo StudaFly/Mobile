@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, AppState, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuthStore, WebOnlyScreen } from '@/features/auth';
@@ -20,11 +20,15 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export { navigationRef };
 
 export function RootNavigator() {
-  const { isAuthenticated, accountType, setUser, user } = useAuthStore();
-  const activeMobilityId = useMobilityStore((st) => st.activeMobilityId);
+  const { isAuthenticated, accountType, user, setUser } = useAuthStore();
+  const activeMobilityId = useMobilityStore((s) => s.activeMobilityId);
   const pendingInvitation = useInvitationStore((s) => s.pendingToken);
   const setActiveMobilityId = useMobilityStore((s) => s.setActiveMobilityId);
+  const setLoaded = useMobilityStore((s) => s.setLoaded);
+  const mobilityLoadedFor = useMobilityStore((s) => s.loadedForUserId);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
+  const studentId = isAuthenticated && accountType === 'student' ? (user?.id ?? null) : null;
+  const isLoadingMobility = studentId !== null && mobilityLoadedFor !== studentId;
 
   useEffect(() => onSessionExpired(clearLocalSession), []);
 
@@ -33,14 +37,7 @@ export function RootNavigator() {
       try {
         const token = await secureStorage.getToken();
         if (token) {
-          const user = await userService.getMe();
-          setUser(user, token);
-          if ((user.accountType ?? 'student') === 'student') {
-            const mobilities = await mobilityService.getAll();
-            if (mobilities.length > 0) {
-              setActiveMobilityId(mobilities[0].id);
-            }
-          }
+          setUser(await userService.getMe(), token);
         }
       } catch (err) {
         const status = getApiErrorStatus(err);
@@ -62,6 +59,58 @@ export function RootNavigator() {
     void bootstrap();
   }, []);
 
+  // Name, avatar, language or Premium may have changed on another device.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      userService
+        .getMe()
+        .then((me) => {
+          const { token, isAuthenticated: stillIn } = useAuthStore.getState();
+          if (!cancelled && stillIn && token) setUser(me, token);
+        })
+        .catch(() => undefined);
+    });
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, [isAuthenticated, setUser]);
+
+  // Every way in (saved session, login, OAuth, invitation) lands here, so an existing
+  // mobility is picked up before the student space decides to offer creating one. Coming
+  // back to the foreground checks again, for a mobility created or deleted on the web.
+  useEffect(() => {
+    if (studentId === null) return;
+    let cancelled = false;
+    const sync = () => {
+      mobilityService
+        .getAll()
+        .then((mobilities) => {
+          if (cancelled) return;
+          const current = useMobilityStore.getState().activeMobilityId;
+          const kept = mobilities.find((m) => m.id === current) ?? mobilities[0];
+          setLoaded(studentId, kept?.id ?? null);
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          const status = getApiErrorStatus(err);
+          if (status === 401 || status === 403) clearLocalSession();
+          else setLoaded(studentId, useMobilityStore.getState().activeMobilityId);
+        });
+    };
+    sync();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') sync();
+    });
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, [studentId, setLoaded]);
+
   useEffect(() => {
     if (isAuthenticated && user) saveSessionSnapshot(user, activeMobilityId);
   }, [isAuthenticated, user, activeMobilityId]);
@@ -72,7 +121,7 @@ export function RootNavigator() {
     }
   }, [isAuthenticated, pendingInvitation]);
 
-  if (isBootstrapping) {
+  if (isBootstrapping || isLoadingMobility) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" />

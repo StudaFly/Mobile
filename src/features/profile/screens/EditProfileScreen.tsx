@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl },
   avatarSection: { alignItems: 'center', gap: spacing.sm },
   avatarBackdrop: { backgroundColor: colors.darkBlue, borderRadius: radii.full, padding: 4 },
-  label: { color: '#6B7280' },
+  label: { color: colors.textMuted },
   emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
   emojiItem: {
     width: 48,

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTaskMutation } from '../../../src/features/checklist/hooks/useTaskMutation';
 import { CHECKLIST_QUERY_KEY } from '../../../src/features/checklist/hooks/useChecklist';
 import { Task } from '../../../src/features/checklist/types/task.types';
+import { PROGRESS_QUERY_KEY } from '../../../src/features/mobility/hooks/useProgress';
 
 jest.mock('@/core/api/client', () => ({
   __esModule: true,
@@ -151,6 +152,20 @@ describe('useTaskMutation — branch coverage', () => {
         expect(cached).toHaveLength(1);
         expect(cached?.[0].id).toBe('task-1');
       });
+    });
+    it('refreshes the progress after a successful deletion', async () => {
+      const wrapper = createWrapper(queryClient);
+      const { result } = renderHook(() => useTaskMutation(MOBILITY_ID), { wrapper });
+      mockedChecklistService.deleteTask.mockResolvedValue(undefined);
+      const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+
+      await act(async () => {
+        result.current.deleteTask.mutate('task-1');
+      });
+
+      await waitFor(() =>
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: [PROGRESS_QUERY_KEY, MOBILITY_ID] }),
+      );
     });
   });
 

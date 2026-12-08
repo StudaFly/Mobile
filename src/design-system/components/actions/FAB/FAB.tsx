@@ -29,7 +29,12 @@ export function FAB({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
     >
-      <Icon name={iconName} size={24} color={colors.white} />
+      {/* Dark blue on gold, white on dark blue: both above 4.5:1. */}
+      <Icon
+        name={iconName}
+        size={24}
+        color={variant === 'primary' ? colors.white : colors.darkBlue}
+      />
     </TouchableScale>
   );
 }

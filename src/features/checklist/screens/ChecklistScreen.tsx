@@ -15,6 +15,7 @@ import { useTaskMutation } from '../hooks/useTaskMutation';
 import { TaskCard } from '../components/TaskCard';
 import { TaskCategoryTabs, ChecklistTab } from '../components/TaskCategoryTabs';
 import { AddTaskModal } from '../components/AddTaskModal';
+import { AiChecklistUpgradeButton } from '../components/AiChecklistUpgradeButton';
 import { CreateTaskPayload } from '../services/checklist.service';
 
 export function ChecklistScreen() {
@@ -23,6 +24,7 @@ export function ChecklistScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<B2CStackParamList>>();
 
   const {
+    data: allTasks = [],
     tasks,
     completedCount,
     totalCount,
@@ -87,6 +89,7 @@ export function ChecklistScreen() {
         <View style={styles.progressWrapper}>
           <ProgressBar progress={progress * 100} />
         </View>
+        <AiChecklistUpgradeButton mobilityId={mobilityId} tasks={allTasks} />
       </View>
 
       {/* Tabs */}
@@ -160,7 +163,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerSub: {
-    color: '#6B7280',
+    color: colors.textMuted,
     marginBottom: spacing.sm,
   },
   progressWrapper: {

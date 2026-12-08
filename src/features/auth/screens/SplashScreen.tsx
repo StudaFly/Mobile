@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   tagline: {
-    color: 'rgba(255,255,255,0.65)',
+    color: 'rgba(255,255,255,0.7)',
   },
   featuresCard: {
     backgroundColor: 'rgba(255,255,255,0.08)',
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   loginLinkText: {
-    color: 'rgba(255,255,255,0.55)',
+    color: 'rgba(255,255,255,0.7)',
   },
   loginLinkUnderline: {
     color: colors.goldLight,

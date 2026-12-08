@@ -94,5 +94,5 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   badgeText: { fontWeight: '600' },
-  empty: { color: '#6B7280', flex: 1, textAlign: 'center' },
+  empty: { color: colors.textMuted, flex: 1, textAlign: 'center' },
 });

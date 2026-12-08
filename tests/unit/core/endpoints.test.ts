@@ -52,6 +52,8 @@ describe('ENDPOINTS', () => {
       expect(ENDPOINTS.DESTINATIONS).toBe('/destinations');
       expect(ENDPOINTS.DESTINATION_BUDGET('dest1')).toBe('/destinations/dest1/budget');
       expect(ENDPOINTS.DESTINATION_GUIDE('dest1')).toBe('/destinations/dest1/guide');
+      expect(ENDPOINTS.DESTINATION_TIPS('dest1')).toBe('/destinations/dest1/tips');
+      expect(ENDPOINTS.MOBILITY_DAILY_TIP('m1')).toBe('/mobilities/m1/daily-tip');
     });
   });
 });

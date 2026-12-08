@@ -6,6 +6,7 @@ import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import type { TimelineTask } from '../types/timeline.types';
 import { CATEGORY_META } from '@/features/checklist';
 import { useReference } from '@/core/reference';
+import { AiBadge } from '@/features/guide/components/AiBadge';
 
 function formatDeadline(dateString: string): string {
   const date = new Date(dateString);
@@ -73,6 +74,7 @@ export function TimelineItem({ task, isFirst, isLast, onComplete }: TimelineItem
               <Text variant="caption" style={styles.completedText}>✓ Fait</Text>
             </View>
           )}
+          {task.source === 'ai' && <AiBadge />}
         </View>
 
         {/* Title */}
@@ -94,7 +96,7 @@ export function TimelineItem({ task, isFirst, isLast, onComplete }: TimelineItem
         {/* Deadline */}
         {task.deadline && (
           <View style={styles.deadlineRow}>
-            <Icon name="Clock" size={12} color={isOverdue ? colors.danger : '#9CA3AF'} />
+            <Icon name="Clock" size={12} color={isOverdue ? colors.danger : colors.textMuted} />
             <Text
               variant="caption"
               style={[styles.deadlineText, isOverdue && styles.deadlineOverdue]}
@@ -208,10 +210,10 @@ const styles = StyleSheet.create({
   },
   titleDone: {
     textDecorationLine: 'line-through',
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   description: {
-    color: '#6B7280',
+    color: colors.textMuted,
   },
   deadlineRow: {
     flexDirection: 'row',
@@ -219,7 +221,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   deadlineText: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   deadlineOverdue: {
     color: colors.danger,

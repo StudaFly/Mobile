@@ -49,6 +49,7 @@ export function useTimeline(filter: TimelineFilter = 'all') {
     queryKey: [TIMELINE_QUERY_KEY, mobilityId],
     queryFn: () => timelineService.getTimeline(mobilityId!),
     enabled: !!mobilityId,
+    refetchOnWindowFocus: 'always',
   });
 
   const allTasks: TimelineTask[] = query.data ?? [];

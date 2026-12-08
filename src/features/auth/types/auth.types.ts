@@ -19,6 +19,9 @@ export type OAuthProvider = 'google' | 'microsoft' | 'apple';
 export type MobilityTypeOption = 'erasmus' | 'stage' | 'semestre' | 'double_diplome';
 
 /** User as returned by the backend (UserRead). */
+/** Content language served by the backend (guide, tips, departure day, new tasks). */
+export type ContentLocale = 'fr' | 'en-GB' | 'es';
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -37,6 +40,7 @@ export interface AuthUser {
   avatarEmoji: string | null;
   phone: string | null;
   enableNotifications: boolean;
+  locale: ContentLocale | null;
   createdAt: string;
 }
 

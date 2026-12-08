@@ -1,5 +1,7 @@
 export type BudgetCategoryKey = 'housing' | 'food' | 'transport' | 'leisure';
 
+export type BudgetLifestyle = 'economy' | 'standard' | 'comfort';
+
 export interface BudgetCategory {
   key: BudgetCategoryKey;
   label: string;
@@ -12,6 +14,7 @@ export interface BudgetEstimate {
   destinationId: string;
   city: string;
   country: string;
+  lifestyle: BudgetLifestyle;
   monthlyTotalMin: number;
   monthlyTotalMax: number;
   currency: string;

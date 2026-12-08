@@ -36,7 +36,7 @@ function toISODate(date: Date): string {
 const PRIORITY_STYLE: Record<TaskPriority, { color: string; bg: string }> = {
   1: { color: colors.danger, bg: '#FEF2F2' },
   2: { color: colors.warning, bg: '#FFFBEB' },
-  3: { color: '#9CA3AF', bg: '#F3F4F6' },
+  3: { color: colors.textMuted, bg: '#F3F4F6' },
 };
 
 interface AddTaskModalProps {
@@ -168,7 +168,7 @@ export function AddTaskModal({ visible, onClose, onSubmit, isLoading = false }: 
                         isSelected && { backgroundColor: `${cat.color}15`, borderColor: cat.color },
                       ]}
                     >
-                      <Icon name={cat.icon} size={14} color={isSelected ? cat.color : '#9CA3AF'} />
+                      <Icon name={cat.icon} size={14} color={isSelected ? cat.color : colors.textMuted} />
                       <Text
                         variant="label"
                         style={[styles.categoryChipLabel, isSelected && { color: cat.color }]}
@@ -217,7 +217,7 @@ export function AddTaskModal({ visible, onClose, onSubmit, isLoading = false }: 
                 activeOpacity={0.7}
                 style={styles.dateField}
               >
-                <Icon name="Calendar" size={16} color={deadlineDate ? colors.darkBlue : '#9CA3AF'} />
+                <Icon name="Calendar" size={16} color={deadlineDate ? colors.darkBlue : colors.textMuted} />
                 <Text
                   variant="body"
                   style={[styles.dateFieldText, !deadlineDate && styles.dateFieldPlaceholder]}
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   fieldLabel: {
-    color: '#6B7280',
+    color: colors.textMuted,
     letterSpacing: 0.5,
   },
   categoryGrid: {
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   categoryChipLabel: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   priorityRow: {
     flexDirection: 'row',
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   priorityChipLabel: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   submitWrapper: {
     marginTop: spacing.xs,
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.controlBorder,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     fontFamily: 'DMSans_400Regular',
   },
   dateFieldPlaceholder: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   dateConfirmBtn: {
     alignSelf: 'flex-end',
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   dateConfirmText: {
-    color: colors.white,
+    color: colors.darkBlue,
     fontWeight: '600',
   },
 });

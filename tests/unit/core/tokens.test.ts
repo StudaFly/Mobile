@@ -20,9 +20,11 @@ describe('design system tokens', () => {
     });
 
     it('has correct semantic colors', () => {
-      expect(colors.success).toBe('#22C55E');
-      expect(colors.danger).toBe('#EF4444');
-      expect(colors.warning).toBe('#F59E0B');
+      expect(colors.success).toBe('#15803D');
+      expect(colors.danger).toBe('#B91C1C');
+      expect(colors.warning).toBe('#B45309');
+      expect(colors.goldDark).toBe('#8A6516');
+      expect(colors.textMuted).toBe('#636B78');
     });
   });
 

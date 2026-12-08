@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 2 },
   titleUnread: { fontWeight: '700' },
   body: { color: '#4B5563' },
-  time: { color: '#9CA3AF' },
+  time: { color: colors.textMuted },
   dot: { width: 8, height: 8, borderRadius: radii.full, backgroundColor: colors.goldLight, marginTop: 6 },
   delete: { paddingLeft: spacing.sm, paddingTop: 2 },
 });

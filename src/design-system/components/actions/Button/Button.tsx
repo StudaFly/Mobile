@@ -9,7 +9,7 @@ import { ButtonProps } from './Button.types';
 const variantStyles = {
   primary: {
     container: { backgroundColor: colors.gold },
-    label: { color: colors.white },
+    label: { color: colors.darkBlue },
   },
   secondary: {
     container: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.blue },

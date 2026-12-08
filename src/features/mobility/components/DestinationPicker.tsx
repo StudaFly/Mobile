@@ -92,5 +92,5 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.15)',
   },
   itemCity: { color: colors.white },
-  itemCountry: { color: 'rgba(255,255,255,0.6)' },
+  itemCountry: { color: 'rgba(255,255,255,0.7)' },
 });

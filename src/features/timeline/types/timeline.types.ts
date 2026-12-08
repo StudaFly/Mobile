@@ -1,4 +1,4 @@
-import type { TaskCategory } from '@/features/checklist';
+import type { TaskCategory, TaskSource } from '@/features/checklist';
 
 export type TimelineFilter = TaskCategory | 'all';
 
@@ -12,6 +12,7 @@ export interface TimelineTask {
   daysUntilDeadline?: number | null;
   isCompleted: boolean;
   priority: 1 | 2 | 3;
+  source?: TaskSource | null;
 }
 
 export interface TimelineGroup {

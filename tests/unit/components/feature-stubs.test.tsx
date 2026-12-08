@@ -38,10 +38,6 @@ import { CreateProfileScreen } from '../../../src/features/profile/screens/Creat
 import { OnboardingScreen } from '../../../src/features/auth/screens/OnboardingScreen';
 import { SplashScreen } from '../../../src/features/auth/screens/SplashScreen';
 
-// Budget
-import { LifestyleSlider } from '../../../src/features/budget/components/LifestyleSlider';
-import { SavingTipCard } from '../../../src/features/budget/components/SavingTipCard';
-
 // Checklist
 import { TaskCard } from '../../../src/features/checklist/components/TaskCard';
 import { TaskCategoryTabs, ChecklistTab } from '../../../src/features/checklist/components/TaskCategoryTabs';
@@ -52,12 +48,6 @@ import { ChecklistScreen } from '../../../src/features/checklist/screens/Checkli
 
 // Documents
 import { OfflineIndicator } from '../../../src/features/documents/components/OfflineIndicator';
-
-// Guide
-import { CulturalTipItem } from '../../../src/features/guide/components/CulturalTipItem';
-
-// JourJ
-import { DepartureStep } from '../../../src/features/jourj/components/DepartureStep';
 
 // Profile
 
@@ -78,11 +68,7 @@ const createQueryWrapper = () => {
 
 // Stubs that need no special props (auth components excluded — they have dedicated tests)
 const stubs = [
-  ['LifestyleSlider', LifestyleSlider],
-  ['SavingTipCard', SavingTipCard],
   ['OfflineIndicator', OfflineIndicator],
-  ['CulturalTipItem', CulturalTipItem],
-  ['DepartureStep', DepartureStep],
 ] as const;
 
 describe('Feature stub components render without crashing', () => {
@@ -161,6 +147,22 @@ describe('Timeline components with required props render without crashing', () =
       { wrapper: createQueryWrapper() },
     );
     expect(UNSAFE_root).toBeDefined();
+  });
+
+  it.each([
+    ['ai', 1],
+    ['template', 0],
+    ['custom', 0],
+    [null, 0],
+  ] as const)('TaskCard and TimelineItem with a %s source show %i AI badge', (source, count) => {
+    const task = { ...mockTask, source };
+    const wrapper = createQueryWrapper();
+    const card = render(<TaskCard task={task} onComplete={jest.fn()} onDelete={jest.fn()} />, { wrapper });
+    expect(card.queryAllByTestId('ai-badge')).toHaveLength(count);
+    card.unmount();
+
+    const item = render(<TimelineItem task={task} isFirst isLast={false} onComplete={jest.fn()} />, { wrapper });
+    expect(item.queryAllByTestId('ai-badge')).toHaveLength(count);
   });
 
   it('TimelineItem renders', () => {

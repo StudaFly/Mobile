@@ -7,8 +7,8 @@ import type { BudgetCategory, BudgetCategoryKey } from '../types/budget.types';
 
 export const BUDGET_CATEGORY_STYLE: Record<BudgetCategoryKey, { iconName: string; color: string; bg: string }> = {
   housing: { iconName: 'Home', color: '#3B82F6', bg: '#EFF6FF' },
-  food: { iconName: 'UtensilsCrossed', color: '#22C55E', bg: '#F0FDF4' },
-  transport: { iconName: 'TrainFront', color: '#F59E0B', bg: '#FFFBEB' },
+  food: { iconName: 'UtensilsCrossed', color: colors.success, bg: '#F0FDF4' },
+  transport: { iconName: 'TrainFront', color: colors.warning, bg: '#FFFBEB' },
   leisure: { iconName: 'PartyPopper', color: '#EC4899', bg: '#FDF2F8' },
 };
 

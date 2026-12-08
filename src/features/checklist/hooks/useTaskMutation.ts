@@ -66,7 +66,7 @@ export function useTaskMutation(mobilityId: string) {
       await cancelAll();
       updateAll((old) => old.filter((t) => t.id !== taskId));
     },
-    onError: invalidateAll,
+    onSettled: invalidateAll,
   });
 
   return { completeTask, createTask, deleteTask };

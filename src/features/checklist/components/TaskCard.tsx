@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -13,6 +13,7 @@ import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { Task, TaskCategory } from '../types/task.types';
 import { useReference } from '@/core/reference';
+import { AiBadge } from '@/features/guide/components/AiBadge';
 import { TaskDocuments } from '@/features/documents';
 
 
@@ -29,7 +30,7 @@ const CATEGORY_ICONS: Record<TaskCategory, string> = {
 
 const CATEGORY_COLORS: Record<TaskCategory, string> = {
   admin: colors.blue,
-  finance: colors.gold,
+  finance: colors.goldDark,
   health: colors.danger,
   housing: colors.success,
   practical: colors.warning,
@@ -51,7 +52,8 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hasDetails = !!(task.description || task.deadline || task.documentCategory);
+  const links = task.links ?? [];
+  const hasDetails = !!(task.description || task.deadline || links.length || task.documentCategory);
 
   const categoryColor = CATEGORY_COLORS[task.category];
   const iconName = CATEGORY_ICONS[task.category];
@@ -176,6 +178,7 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
                       </Text>
                     </View>
                   )}
+                  {task.source === 'ai' && <AiBadge />}
                 </View>
               </View>
 
@@ -201,6 +204,25 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
                   <Text variant="caption" style={[styles.detailDeadlineText, { color: categoryColor }]}>
                     Échéance : {formatFullDate(task.deadline)}
                   </Text>
+                </View>
+              )}
+              {links.length > 0 && (
+                <View style={styles.sources}>
+                  <Text variant="caption" style={styles.sourcesTitle} accessibilityRole="header">
+                    Sources officielles
+                  </Text>
+                  {links.map((link) => (
+                    <TouchableOpacity
+                      key={link.url}
+                      style={styles.sourceLink}
+                      onPress={() => void Linking.openURL(link.url)}
+                      accessibilityRole="link"
+                      accessibilityLabel={`${link.label}, ouvre le navigateur`}
+                    >
+                      <Text variant="caption" style={styles.sourceLabel}>{link.label}</Text>
+                      <Icon name="ExternalLink" size={13} color={colors.blue} />
+                    </TouchableOpacity>
+                  ))}
                 </View>
               )}
               <TaskDocuments task={task} />
@@ -288,9 +310,13 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   detailDescription: {
-    color: '#6B7280',
+    color: colors.textMuted,
     lineHeight: 18,
   },
+  sources: { marginTop: spacing.xs, gap: 2 },
+  sourcesTitle: { color: '#4B5563', fontWeight: '600' },
+  sourceLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  sourceLabel: { color: colors.blue, flexShrink: 1, textDecorationLine: 'underline' },
   detailDeadlineRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -318,7 +344,7 @@ const styles = StyleSheet.create({
   },
   titleDone: {
     textDecorationLine: 'line-through',
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   meta: {
     flexDirection: 'row',
@@ -331,7 +357,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   deadlineText: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
   },
   completedText: {
     color: colors.success,

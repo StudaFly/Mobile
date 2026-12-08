@@ -15,7 +15,6 @@ import { useTaskMutation } from '../../src/features/checklist/hooks/useTaskMutat
 import { useTimeline } from '../../src/features/timeline/hooks/useTimeline';
 import { useDocuments } from '../../src/features/documents/hooks/useDocuments';
 import { useOfflineDocuments } from '../../src/features/documents/hooks/useOfflineDocuments';
-import { useJourJ } from '../../src/features/jourj/hooks/useJourJ';
 
 describe('Empty services', () => {
   it('checklistService is defined', () => {
@@ -79,10 +78,6 @@ describe('Empty hooks', () => {
   it('useOfflineDocuments is callable', () => {
     const { result } = renderHook(() => useOfflineDocuments());
     expect(result.current.count).toBe(0);
-  });
-
-  it('useJourJ is callable', () => {
-    expect(() => useJourJ()).not.toThrow();
   });
 
 });

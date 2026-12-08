@@ -36,6 +36,7 @@ jest.mock('../../../src/features/auth/services/user.service', () => ({ userServi
 jest.mock('../../../src/features/mobility/services/mobility.service', () => ({ mobilityService: { getAll: jest.fn() } }));
 
 import { userService } from '../../../src/features/auth/services/user.service';
+import { mobilityService } from '../../../src/features/mobility/services/mobility.service';
 import { saveSessionSnapshot } from '../../../src/features/auth/offlineSession';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';
@@ -55,6 +56,7 @@ describe('starting without network', () => {
   it('opens the student space with the last known profile', async () => {
     saveSessionSnapshot(user, 'mob-1');
     (userService.getMe as jest.Mock).mockRejectedValue(new AxiosError('Network Error'));
+    (mobilityService.getAll as jest.Mock).mockRejectedValue(new AxiosError('Network Error'));
 
     render(<RootNavigator />);
 

@@ -40,10 +40,12 @@ import { UploadDocumentScreen } from '../../../src/features/documents/screens/Up
 import type { AuthUser } from '../../../src/features/auth/types/auth.types';
 import type { UserDocument } from '../../../src/features/documents/types/document.types';
 
-let appStateListener: (status: string) => void = () => undefined;
+const appStateListeners = new Set<(status: string) => void>();
+const appStateListener = (status: string) => appStateListeners.forEach((listener) => listener(status));
 jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
-  appStateListener = listener as (status: string) => void;
-  return { remove: jest.fn() } as unknown as ReturnType<typeof AppState.addEventListener>;
+  const handler = listener as (status: string) => void;
+  appStateListeners.add(handler);
+  return { remove: () => appStateListeners.delete(handler) } as unknown as ReturnType<typeof AppState.addEventListener>;
 });
 
 const service = documentsService as unknown as Record<keyof typeof documentsService, jest.Mock>;

@@ -8,5 +8,6 @@ export function useMobility() {
     queryKey: ['mobility', activeMobilityId],
     queryFn: () => mobilityService.getById(activeMobilityId!),
     enabled: !!activeMobilityId,
+    refetchOnWindowFocus: 'always',
   });
 }

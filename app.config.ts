@@ -1,5 +1,5 @@
 import { ConfigContext, ExpoConfig } from 'expo/config';
-import { ConfigPlugin, withXcodeProject } from 'expo/config-plugins';
+import { ConfigPlugin, withEntitlementsPlist, withXcodeProject } from 'expo/config-plugins';
 
 const GOOGLE_CLIENT_SUFFIX = '.apps.googleusercontent.com';
 
@@ -29,12 +29,24 @@ function googleIosUrlScheme(iosClientId: string | undefined): string | null {
   return `com.googleusercontent.apps.${iosClientId.slice(0, -GOOGLE_CLIENT_SUFFIX.length)}`;
 }
 
+// A free Apple account (personal team) cannot sign "Sign in with Apple" nor push notifications,
+// and Expo then requires signing even for a simulator build. EXPO_PUBLIC_IOS_FREE_SIGNING=true
+// builds without both entitlements (the app hides the Apple button). expo-apple-authentication
+// and expo-notifications add them on their own, so they are removed afterwards: applied before
+// every other plugin, this mod runs last. Run `npx expo prebuild --clean` after changing it.
+const PAID_ACCOUNT_ENTITLEMENTS = ['com.apple.developer.applesignin', 'aps-environment'];
+
+const withoutPaidAccountEntitlements: ConfigPlugin = (config) =>
+  withEntitlementsPlist(config, (cfg) => {
+    for (const key of PAID_ACCOUNT_ENTITLEMENTS) delete cfg.modResults[key];
+    return cfg;
+  });
+
 // Extends app.json. The Google plugin is only added once the iOS client ID is set
 // (it fails the prebuild otherwise); Android needs no native configuration.
 export default ({ config }: ConfigContext): ExpoConfig => {
   const iosUrlScheme = googleIosUrlScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID);
-
-  return withQuotedBundleScript({
+  const expoConfig: ExpoConfig = {
     ...config,
     name: config.name ?? 'mobile',
     slug: config.slug ?? 'mobile',
@@ -42,5 +54,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(config.plugins ?? []),
       ...(iosUrlScheme ? [['@react-native-google-signin/google-signin', { iosUrlScheme }] as [string, object]] : []),
     ],
-  });
+  };
+  const freeSigning = process.env.EXPO_PUBLIC_IOS_FREE_SIGNING === 'true';
+
+  return withQuotedBundleScript(freeSigning ? withoutPaidAccountEntitlements(expoConfig) : expoConfig);
 };

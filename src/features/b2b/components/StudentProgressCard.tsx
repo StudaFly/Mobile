@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.xs },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   name: { color: colors.darkBlue, flex: 1 },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
   progress: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bar: { flex: 1 },
 });

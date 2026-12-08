@@ -27,6 +27,7 @@ const user: AuthUser = {
   avatarEmoji: null,
   phone: null,
   enableNotifications: true,
+  locale: null,
   createdAt: '2026-09-30',
 };
 

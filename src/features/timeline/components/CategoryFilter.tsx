@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkBlue,
   },
   pillLabel: {
-    color: '#6B7280',
+    color: colors.textMuted,
   },
   pillLabelActive: {
     color: colors.white,

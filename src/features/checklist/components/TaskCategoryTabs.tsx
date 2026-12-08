@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkBlue,
   },
   tabLabel: {
-    color: '#6B7280',
+    color: colors.textMuted,
   },
   tabLabelActive: {
     color: colors.white,
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   badgeText: {
-    color: '#6B7280',
+    color: colors.textMuted,
     fontSize: 11,
   },
   badgeTextActive: {

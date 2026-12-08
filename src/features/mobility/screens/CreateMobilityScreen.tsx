@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   },
   inputLight: {
     backgroundColor: 'rgba(255,255,255,0.1)',
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: 'rgba(255,255,255,0.45)',
     color: colors.white,
   },
   dateField: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: 'rgba(255,255,255,0.45)',
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     fontFamily: 'DMSans_400Regular',
   },
   dateFieldPlaceholder: {
-    color: 'rgba(255,255,255,0.4)',
+    color: 'rgba(255,255,255,0.7)',
   },
   dateConfirmBtn: {
     alignSelf: 'flex-end',
@@ -297,11 +297,11 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   dateConfirmText: {
-    color: colors.white,
+    color: colors.darkBlue,
     fontWeight: '600',
   },
   stepCounter: {
-    color: 'rgba(255,255,255,0.45)',
+    color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
   },
   footer: {
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   errorText: {
-    color: '#ff6b6b',
+    color: '#FCA5A5',
     fontSize: 13,
     textAlign: 'center',
     paddingHorizontal: spacing.md,

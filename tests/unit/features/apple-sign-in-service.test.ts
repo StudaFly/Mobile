@@ -13,6 +13,7 @@ const mockCrypto = {
 jest.mock('expo-crypto', () => mockCrypto);
 
 import { Platform } from 'react-native';
+import { env } from '@/core/config/env';
 import {
   appleSignInService,
   isAppleSignInCancelled,
@@ -99,6 +100,18 @@ describe('appleSignInService', () => {
       Platform.OS = 'android';
       expect(appleSignInService.isSupported()).toBe(false);
     } finally {
+      Platform.OS = original;
+    }
+  });
+
+  it('is not offered in a build signed with a free Apple account', () => {
+    const original = Platform.OS;
+    try {
+      Platform.OS = 'ios';
+      env.IOS_FREE_SIGNING = true;
+      expect(appleSignInService.isSupported()).toBe(false);
+    } finally {
+      env.IOS_FREE_SIGNING = false;
       Platform.OS = original;
     }
   });

@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   message: {
-    color: '#6B7280',
+    color: colors.textMuted,
     textAlign: 'center',
     marginBottom: spacing.lg,
   },

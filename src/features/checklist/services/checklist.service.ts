@@ -11,6 +11,12 @@ export interface CreateTaskPayload {
   priority: TaskPriority;
 }
 
+export interface ChecklistUpgrade {
+  status: 'upgraded' | 'unavailable' | 'nothing_to_replace';
+  removed: number;
+  added: number;
+}
+
 export interface UpdateTaskPayload {
   title?: string;
   description?: string;
@@ -38,6 +44,13 @@ export const checklistService = {
 
   completeTask: async (taskId: string): Promise<Task> => {
     const { data } = await apiClient.patch<ApiResponse<Task>>(ENDPOINTS.TASK_COMPLETE(taskId));
+    return data.data;
+  },
+
+  upgradeToAi: async (mobilityId: string): Promise<ChecklistUpgrade> => {
+    const { data } = await apiClient.post<ApiResponse<ChecklistUpgrade>>(
+      ENDPOINTS.MOBILITY_TASKS_AI_UPGRADE(mobilityId),
+    );
     return data.data;
   },
 

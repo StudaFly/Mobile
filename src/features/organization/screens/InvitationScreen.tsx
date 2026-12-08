@@ -130,6 +130,6 @@ const styles = StyleSheet.create({
   loader: { marginTop: spacing.xxl },
   content: { padding: spacing.lg },
   card: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.md },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
   error: { color: colors.danger },
 });
