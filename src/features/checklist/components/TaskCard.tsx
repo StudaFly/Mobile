@@ -13,6 +13,7 @@ import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { Task, TaskCategory } from '../types/task.types';
 import { useReference } from '@/core/reference';
+import { TaskDocuments } from '@/features/documents';
 
 
 const DELETE_BUTTON_WIDTH = 88;
@@ -50,7 +51,7 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hasDetails = !!(task.description || task.deadline);
+  const hasDetails = !!(task.description || task.deadline || task.documentCategory);
 
   const categoryColor = CATEGORY_COLORS[task.category];
   const iconName = CATEGORY_ICONS[task.category];
@@ -202,6 +203,7 @@ export function TaskCard({ task, onComplete, onDelete }: TaskCardProps) {
                   </Text>
                 </View>
               )}
+              <TaskDocuments task={task} />
             </View>
           )}
         </Animated.View>

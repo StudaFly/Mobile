@@ -9,6 +9,22 @@ export const colors = {
   success: '#22C55E',
   danger: '#EF4444',
   warning: '#F59E0B',
+  info: '#3B82F6',
+  purple: '#8B5CF6',
+
+  // Neutrals (mockups)
+  gray100: '#F3F4F6',
+  gray200: '#E5E7EB',
+  gray400: '#9CA3AF',
+  gray600: '#6B7280',
+  gray800: '#1F2937',
+
+  // Tinted backgrounds
+  successLight: '#F0FDF4',
+  dangerLight: '#FEF2F2',
+  warningLight: '#FFFBEB',
+  infoLight: '#EFF6FF',
+  purpleLight: '#F5F3FF',
 } as const;
 
 export type Color = keyof typeof colors;

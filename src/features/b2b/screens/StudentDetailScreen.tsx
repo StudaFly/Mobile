@@ -56,14 +56,9 @@ export function StudentDetailScreen() {
                   <Text variant="label">{c.done}/{c.total}</Text>
                 </View>
               ))}
-              <Text variant="label" style={styles.title}>Documents (statut uniquement)</Text>
-              {m.documents.length === 0 ? (
-                <Text variant="caption" style={styles.muted}>Aucun document déposé.</Text>
-              ) : (
-                m.documents.map((d) => (
-                  <Text key={d.id} variant="caption">✓ {d.category ?? 'Document'} — {formatShortDate(d.uploadedAt)}</Text>
-                ))
-              )}
+              <Text variant="caption" style={styles.muted}>
+                Les documents de l'étudiant sont privés : suivez les tâches de la checklist (ex. « Scanner ton passeport »).
+              </Text>
             </View>
           ))}
           <View style={styles.card}>

@@ -9,9 +9,8 @@ import { colors, radii, spacing } from '@/design-system/tokens';
 import { useAuthStore } from '@/features/auth';
 import { NotificationRow } from '../components/NotificationRow';
 import { useNotificationActions, useNotifications } from '../hooks/useNotifications';
-import { openNotificationTarget } from '../navigation';
+import { hasNotificationTarget, openNotificationTarget } from '../navigation';
 import type { AppNotification } from '../types/notification.types';
-import { isTaskReminder } from '../utils/format';
 
 type Filter = 'all' | 'unread';
 
@@ -28,8 +27,8 @@ export function NotificationsScreen() {
 
   const open = (notification: AppNotification) => {
     if (!notification.isRead) void markRead(notification.id).catch(() => undefined);
-    if (accountType !== 'org_staff' && isTaskReminder(notification.type)) {
-      openNotificationTarget(notification.type, accountType);
+    if (accountType !== 'org_staff' && hasNotificationTarget(notification.type)) {
+      openNotificationTarget(notification.type, accountType, notification.data);
     }
   };
 

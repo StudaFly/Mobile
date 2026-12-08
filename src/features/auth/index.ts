@@ -5,7 +5,8 @@ export { authService } from './services/auth.service';
 export type { AuthResponse } from './services/auth.service';
 export { userService } from './services/user.service';
 export type { UpdateProfilePayload } from './services/user.service';
-export { logout, clearLocalSession, onBeforeLogout } from './session';
+export { logout, clearLocalSession, onBeforeLogout, onClearSession } from './session';
+export { saveSessionSnapshot, loadSessionSnapshot } from './offlineSession';
 export { splitName } from './utils';
 export type {
   AuthUser,

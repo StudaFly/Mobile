@@ -184,6 +184,16 @@ describe('openNotificationTarget', () => {
       ['B2B', { screen: 'Notifications' }],
     ]);
   });
+
+  it('opens the document of an expiry reminder', () => {
+    openNotificationTarget('document_expiring', 'student', { documentId: 'doc-1' });
+    openNotificationTarget('document_expired', 'student', {});
+
+    expect(mockNavigate.mock.calls).toEqual([
+      ['B2C', { screen: 'DocumentDetail', params: { documentId: 'doc-1' } }],
+      ['B2C', { screen: 'Notifications' }],
+    ]);
+  });
 });
 
 describe('NotificationBellButton', () => {

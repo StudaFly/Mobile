@@ -7,11 +7,28 @@ import { colors, shadows, radii } from '@/design-system/tokens';
 interface FABProps {
   onPress: () => void;
   iconName?: string;
+  /** gold: default call to action; primary: dark blue (Documents). */
+  variant?: 'gold' | 'primary';
+  accessibilityLabel?: string;
+  disabled?: boolean;
 }
 
-export function FAB({ onPress, iconName = 'Plus' }: FABProps) {
+export function FAB({
+  onPress,
+  iconName = 'Plus',
+  variant = 'gold',
+  accessibilityLabel = 'Ajouter',
+  disabled = false,
+}: FABProps) {
   return (
-    <TouchableScale style={styles.container} onPress={onPress}>
+    <TouchableScale
+      style={[styles.container, variant === 'primary' && styles.primary, disabled && styles.disabled]}
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
+    >
       <Icon name={iconName} size={24} color={colors.white} />
     </TouchableScale>
   );
@@ -30,4 +47,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadows.lg,
   },
+  primary: { width: 54, height: 54, backgroundColor: colors.darkBlue },
+  disabled: { opacity: 0.5 },
 });

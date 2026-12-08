@@ -1,6 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { DocumentsScreen } from '@/features/documents';
+import { DocumentDetailScreen, DocumentsScreen, UploadDocumentScreen } from '@/features/documents';
 import { GuideScreen } from '@/features/guide';
 import { JourJScreen } from '@/features/jourj';
 import { EditProfileScreen } from '@/features/profile';
@@ -17,6 +17,12 @@ export function B2CStack() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={B2CTabNavigator} />
       <Stack.Screen name="Documents" component={DocumentsScreen} />
+      <Stack.Screen name="DocumentDetail" component={DocumentDetailScreen} />
+      <Stack.Screen
+        name="UploadDocument"
+        component={UploadDocumentScreen}
+        options={{ presentation: 'modal', gestureEnabled: false }}
+      />
       <Stack.Screen name="Guide" component={GuideScreen} />
       <Stack.Screen name="JourJ" component={JourJScreen} />
       <Stack.Screen name="EditProfile" component={EditProfileScreen} />
