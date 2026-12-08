@@ -9,7 +9,7 @@ export interface CategoryMeta {
 
 export const CATEGORY_META: Record<TaskCategory, CategoryMeta> = {
   admin: { iconName: 'FileText', color: colors.blue, bg: '#EEF2FF' },
-  finance: { iconName: 'CreditCard', color: colors.gold, bg: '#FFFBEB' },
+  finance: { iconName: 'CreditCard', color: colors.goldDark, bg: '#FFFBEB' },
   health: { iconName: 'Heart', color: colors.danger, bg: '#FEF2F2' },
   housing: { iconName: 'Home', color: colors.success, bg: '#F0FDF4' },
   practical: { iconName: 'Smartphone', color: colors.warning, bg: '#FFFBEB' },

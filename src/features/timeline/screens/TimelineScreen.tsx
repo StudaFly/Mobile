@@ -209,11 +209,11 @@ const styles = StyleSheet.create({
     minWidth: 64,
   },
   countdownLabel: {
-    color: 'rgba(255,255,255,0.8)',
+    color: colors.darkBlue,
     fontSize: 11,
   },
   countdownNumber: {
-    color: colors.white,
+    color: colors.darkBlue,
     fontSize: 22,
     fontFamily: 'DMSans_700Bold',
     lineHeight: 26,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   emptyText: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
     textAlign: 'center',
   },
   skeletonWrapper: {

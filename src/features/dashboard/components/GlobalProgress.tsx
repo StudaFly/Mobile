@@ -49,11 +49,11 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: colors.darkBlue },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
   row: { gap: spacing.xs },
   rowLabels: { flexDirection: 'row', justifyContent: 'space-between' },
   label: { color: '#4B5563' },
-  count: { color: '#6B7280' },
+  count: { color: colors.textMuted },
   track: { height: 6, backgroundColor: '#E5E7EB', borderRadius: radii.full, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radii.full },
 });

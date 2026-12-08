@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { env } from '@/core/config/env';
 
 type AppleAuthenticationModule = typeof import('expo-apple-authentication');
 type CryptoModule = typeof import('expo-crypto');
@@ -72,9 +73,9 @@ function toReadableError(err: unknown): Error {
 }
 
 export const appleSignInService = {
-  /** Sign in with Apple is native on iOS only (Android has no Apple sheet). */
+  /** Sign in with Apple is native on iOS only (Android has no Apple sheet), and needs a paid Apple account. */
   isSupported(): boolean {
-    return Platform.OS === 'ios';
+    return Platform.OS === 'ios' && !env.IOS_FREE_SIGNING;
   },
 
   /** Open the native Apple sheet and return what the backend verifies. */

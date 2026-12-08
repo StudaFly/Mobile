@@ -1,7 +1,7 @@
 import apiClient from '@/core/api/client';
 import { ENDPOINTS } from '@/core/api/endpoints';
 import { ApiResponse } from '@/core/api/types/api.types';
-import type { AuthUser } from '../types/auth.types';
+import type { AuthUser, ContentLocale } from '../types/auth.types';
 
 export interface UpdateProfilePayload {
   firstName?: string;
@@ -11,6 +11,7 @@ export interface UpdateProfilePayload {
   avatarEmoji?: string;
   institution?: string;
   profilePictureUri?: string;
+  locale?: ContentLocale;
 }
 
 export const userService = {

@@ -84,5 +84,5 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   rowTitle: { color: colors.darkBlue },
   danger: { color: colors.danger },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
 });

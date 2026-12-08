@@ -12,7 +12,7 @@ interface FABProps {
 export function FAB({ onPress, iconName = 'Plus' }: FABProps) {
   return (
     <TouchableScale style={styles.container} onPress={onPress}>
-      <Icon name={iconName} size={24} color={colors.white} />
+      <Icon name={iconName} size={24} color={colors.darkBlue} />
     </TouchableScale>
   );
 }

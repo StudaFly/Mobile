@@ -14,5 +14,5 @@ export function CountdownBadge({ days }: CountdownBadgeProps) {
 }
 const styles = StyleSheet.create({
   container: { backgroundColor: colors.gold, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.full },
-  text: { color: colors.white },
+  text: { color: colors.darkBlue },
 });

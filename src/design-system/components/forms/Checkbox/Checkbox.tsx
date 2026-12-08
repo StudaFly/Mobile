@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   unchecked: {
     backgroundColor: 'transparent',
-    borderColor: '#D1D5DB',
+    borderColor: colors.controlBorder,
   },
   disabled: {
     opacity: 0.5,

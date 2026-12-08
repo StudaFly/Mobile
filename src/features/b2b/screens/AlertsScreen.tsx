@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.lg },
   section: { gap: spacing.sm },
   sectionTitle: { color: colors.darkBlue },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
 });

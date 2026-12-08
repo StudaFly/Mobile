@@ -14,6 +14,8 @@ import { useGuide } from '../hooks/useGuide';
 import { useDestinationTips } from '../hooks/useDestinationTips';
 import { GuideSectionCard } from '../components/GuideSectionCard';
 import { AiContentNotice } from '../components/AiContentNotice';
+import { AiBadge } from '../components/AiBadge';
+import { PremiumAiHint } from '../components/PremiumAiHint';
 import { CulturalTipItem } from '../components/CulturalTipItem';
 
 const PHONE_NUMBER = /^\+?[\d\s.-]{2,}$/;
@@ -87,7 +89,10 @@ export function GuideScreen() {
 
           {culturalTips.length > 0 && (
             <View style={styles.card}>
-              <Text variant="bodyMedium" style={styles.cardTitle} accessibilityRole="header">🌍 Conseils culturels</Text>
+              <View style={styles.titleRow}>
+                <Text variant="bodyMedium" style={styles.cardTitle} accessibilityRole="header">🌍 Conseils culturels</Text>
+                <AiBadge />
+              </View>
               {culturalTips.map((tip) => (
                 <CulturalTipItem key={tip} tip={tip} />
               ))}
@@ -96,7 +101,10 @@ export function GuideScreen() {
 
           {guide.keySteps.length > 0 && (
             <View style={styles.card}>
-              <Text variant="bodyMedium" style={styles.cardTitle} accessibilityRole="header">🗓️ Étapes clés</Text>
+              <View style={styles.titleRow}>
+                <Text variant="bodyMedium" style={styles.cardTitle} accessibilityRole="header">🗓️ Étapes clés</Text>
+                {guide.keyStepsSource === 'ai' && <AiBadge />}
+              </View>
               {guide.keySteps.map((step) => (
                 <View key={step.title} style={styles.stepRow}>
                   <View style={styles.stepTiming}>
@@ -147,6 +155,8 @@ export function GuideScreen() {
               })}
             </View>
           )}
+
+          {(guide.aiLocked || tips?.aiLocked) && <PremiumAiHint kind="guide" />}
         </ScrollView>
       )}
     </ScreenWrapper>
@@ -169,6 +179,7 @@ const styles = StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.sm, ...shadows.sm },
   tipsCard: { backgroundColor: '#FFFBEB', borderColor: '#FDE68A', borderWidth: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs },
   cardTitle: { color: colors.darkBlue, fontWeight: '700' },
   tipRow: { flexDirection: 'row', gap: spacing.sm },
   stepRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },

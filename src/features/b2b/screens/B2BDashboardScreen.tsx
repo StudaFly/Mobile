@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   kpi: { flexGrow: 1, flexBasis: '45%', backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md },
   kpiValue: { color: colors.darkBlue },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
   section: { color: colors.darkBlue, marginTop: spacing.sm },
   code: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.xs },
   codeValue: { color: colors.darkBlue, letterSpacing: 3 },

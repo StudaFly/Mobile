@@ -76,6 +76,7 @@ function makeUser(overrides: Partial<AuthUser> = {}): AuthUser {
     avatarEmoji: null,
     phone: null,
     enableNotifications: true,
+    locale: null,
     createdAt: '2026-01-01T00:00:00Z',
     ...overrides,
   };

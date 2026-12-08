@@ -43,9 +43,11 @@ export const ENDPOINTS = {
   MOBILITY_PROGRESS: (id: string) => `/mobilities/${id}/progress`,
   MOBILITY_DAILY_TIP: (id: string) => `/mobilities/${id}/daily-tip`,
   MOBILITY_DEPARTURE_PLAN: (id: string) => `/mobilities/${id}/departure-plan`,
+  MOBILITY_DEPARTURE_STEP_CHECK: (id: string, stepId: string) => `/mobilities/${id}/departure-plan/checks/${stepId}`,
 
   // Tasks
   MOBILITY_TASKS: (id: string) => `/mobilities/${id}/tasks`,
+  MOBILITY_TASKS_AI_UPGRADE: (id: string) => `/mobilities/${id}/tasks/ai-upgrade`,
   TASK_BY_ID: (taskId: string) => `/tasks/${taskId}`,
   TASK_COMPLETE: (taskId: string) => `/tasks/${taskId}/complete`,
 

@@ -12,6 +12,7 @@ import { useDashboard } from '@/features/dashboard';
 import { useReference } from '@/core/reference';
 import { formatLongDate } from '@/features/mobility';
 import type { B2CNavigationProp } from '@/navigation/types';
+import { ContentLanguagePicker } from '../components/ContentLanguagePicker';
 import { ProfileAvatar } from '../components/ProfileAvatar';
 import { useProfile } from '../hooks/useProfile';
 
@@ -173,11 +174,12 @@ export function ProfileScreen() {
                 value={user.enableNotifications}
                 onValueChange={toggleNotifications}
                 disabled={updateProfile.isPending}
-                trackColor={{ true: colors.blue, false: '#D1D5DB' }}
+                trackColor={{ true: colors.blue, false: colors.controlBorder }}
                 accessibilityLabel="Activer les notifications"
               />
             }
           />
+          <ContentLanguagePicker />
         </View>
 
         <View style={[styles.group, styles.dangerGroup]}>
@@ -230,7 +232,7 @@ const styles = StyleSheet.create({
   statValue: { color: colors.goldLight, fontSize: 20, lineHeight: 26, fontWeight: '700' },
   statLabel: { color: 'rgba(255,255,255,0.7)' },
   sectionLabel: {
-    color: '#9CA3AF',
+    color: colors.textMuted,
     textAlign: 'center',
     letterSpacing: 1,
     marginTop: spacing.lg,
@@ -265,7 +267,7 @@ const styles = StyleSheet.create({
   rowIconDanger: { backgroundColor: '#FEF2F2' },
   rowText: { flex: 1, gap: 2 },
   rowTitle: { color: colors.darkBlue },
-  rowSubtitle: { color: '#6B7280' },
+  rowSubtitle: { color: colors.textMuted },
   danger: { color: colors.danger },
-  footer: { color: '#9CA3AF', textAlign: 'center', marginTop: spacing.lg },
+  footer: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.lg },
 });

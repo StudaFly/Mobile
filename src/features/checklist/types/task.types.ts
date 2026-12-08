@@ -1,5 +1,11 @@
 export type TaskCategory = 'admin' | 'finance' | 'housing' | 'health' | 'practical';
 export type TaskPriority = 1 | 2 | 3;
+export type TaskSource = 'template' | 'ai' | 'custom';
+export interface TaskLink {
+  label: string;
+  url: string;
+}
+
 export interface Task {
   id: string;
   mobilityId: string;
@@ -10,4 +16,6 @@ export interface Task {
   daysUntilDeadline?: number | null;
   isCompleted: boolean;
   priority: TaskPriority;
+  source?: TaskSource | null;
+  links?: TaskLink[];
 }

@@ -58,6 +58,7 @@ import { GuideScreen } from '../../../src/features/guide/screens/GuideScreen';
 import { ProfileScreen } from '../../../src/features/profile/screens/ProfileScreen';
 import { EditProfileScreen } from '../../../src/features/profile/screens/EditProfileScreen';
 import { DocumentsScreen } from '../../../src/features/documents/screens/DocumentsScreen';
+import { PREMIUM_AI_HINTS } from '../../../src/features/guide/components/PremiumAiHint';
 
 const user: AuthUser = {
   id: 'u1',
@@ -76,6 +77,7 @@ const user: AuthUser = {
   avatarEmoji: '🚀',
   phone: null,
   enableNotifications: true,
+  locale: null,
   createdAt: '2026-09-01T00:00:00Z',
 };
 
@@ -176,11 +178,79 @@ describe('DashboardScreen', () => {
     expect(mockNavigation.navigate).toHaveBeenCalledWith('Guide');
   });
 
+  it('stars the Jour J shortcut for a free account only', async () => {
+    const free = renderWithQuery(<DashboardScreen />);
+    expect(await free.findByLabelText('Jour J (Premium)')).toBeTruthy();
+    expect(free.getByText('⭐')).toBeTruthy();
+    free.unmount();
+
+    useAuthStore.getState().setUser({ ...user, premium: { active: true, source: 'organization', until: null } }, 'token');
+    const premium = renderWithQuery(<DashboardScreen />);
+    fireEvent.press(await premium.findByLabelText('Jour J'));
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('JourJ');
+    expect(premium.queryByText('⭐')).toBeNull();
+  });
+
   it('invites to create a mobility when there is none', () => {
     useMobilityStore.getState().reset();
     const { getByText } = renderWithQuery(<DashboardScreen />);
     fireEvent.press(getByText('Créer ma mobilité'));
     expect(mockNavigation.navigate).toHaveBeenCalledWith('CreateMobility');
+  });
+});
+
+describe('Premium hints for free accounts', () => {
+  const budget = {
+    destinationId: 'd1',
+    city: 'Barcelone',
+    country: 'Espagne',
+    monthlyTotalMin: 900,
+    monthlyTotalMax: 1300,
+    currency: 'EUR',
+    breakdown: [{ key: 'housing', label: 'Logement', amountMin: 500, amountMax: 850, currency: 'EUR' }],
+    tips: [],
+  };
+
+  beforeEach(() => {
+    (tipsService.getTips as jest.Mock).mockResolvedValue({ locale: 'fr', saving: [], cultural: [], aiLocked: true });
+    (dailyTipService.getDailyTip as jest.Mock).mockResolvedValue({ locale: 'fr', tip: null, aiLocked: true });
+  });
+
+  it('replaces the tip of the day on the dashboard', async () => {
+    const { findByLabelText, queryByText } = renderWithQuery(<DashboardScreen />);
+
+    expect(await findByLabelText(PREMIUM_AI_HINTS.daily_tip)).toBeTruthy();
+    expect(queryByText('Conseil du jour')).toBeNull();
+  });
+
+  it('replaces the saving tips on the budget screen', async () => {
+    (budgetService.getBudget as jest.Mock).mockResolvedValue(budget);
+    const { findByLabelText, queryByText } = renderWithQuery(<BudgetScreen />);
+
+    expect(await findByLabelText(PREMIUM_AI_HINTS.budget)).toBeTruthy();
+    expect(queryByText('💰 Conseils pour économiser')).toBeNull();
+  });
+
+  it('adds a single line at the end of the guide', async () => {
+    (guideService.getGuide as jest.Mock).mockResolvedValue({
+      destinationId: 'd1',
+      city: 'Barcelone',
+      country: 'Espagne',
+      locale: 'fr',
+      source: 'curated',
+      sections: [{ key: 'transport', title: 'Transports', content: 'T-Casual à 11 €.', source: 'curated' }],
+      tips: [],
+      keySteps: [],
+      keyStepsSource: null,
+      emergencyContacts: {},
+      usefulApps: [],
+      aiLocked: true,
+    });
+    const { findByText, getAllByLabelText, queryByTestId } = renderWithQuery(<GuideScreen />);
+
+    expect(await findByText('Transports')).toBeTruthy();
+    await waitFor(() => expect(getAllByLabelText(PREMIUM_AI_HINTS.guide)).toHaveLength(1));
+    expect(queryByTestId('ai-badge')).toBeNull();
   });
 });
 
@@ -272,13 +342,14 @@ describe('GuideScreen', () => {
       country: 'Espagne',
       locale: 'fr',
       source: 'curated',
-      sections: [{ key: 'transport', title: 'Transports', content: 'T-Casual à 11 €.' }],
+      sections: [{ key: 'transport', title: 'Transports', content: 'T-Casual à 11 €.', source: 'curated' }],
       tips: ['Menu del día à midi'],
       keySteps: [{ title: 'Visa', description: 'Préparer le dossier', timing: '-4 mois' }],
+      keyStepsSource: 'curated',
       emergencyContacts: { urgences: '112', santé: 'CatSalut' },
       usefulApps: [],
     });
-    const { findByText, getByText, getByLabelText, queryByText } = renderWithQuery(<GuideScreen />);
+    const { findByText, getByText, getByLabelText, queryByText, getAllByTestId } = renderWithQuery(<GuideScreen />);
 
     expect(await findByText('Transports')).toBeTruthy();
     expect(getByText('Menu del día à midi')).toBeTruthy();
@@ -287,6 +358,7 @@ describe('GuideScreen', () => {
     expect(getByText('Préparer le dossier')).toBeTruthy();
     expect(await findByText('On dîne après 21 h')).toBeTruthy();
     expect(queryByText(/rédigé avec l'aide de l'IA/)).toBeNull();
+    expect(getAllByTestId('ai-badge')).toHaveLength(1);
   });
 
   it('flags a guide completed by AI', async () => {
@@ -296,16 +368,21 @@ describe('GuideScreen', () => {
       country: 'Espagne',
       locale: 'fr',
       source: 'mixed',
-      sections: [{ key: 'health', title: 'Santé', content: 'Demande ta carte européenne.' }],
+      sections: [
+        { key: 'transport', title: 'Transports', content: 'T-Casual à 11 €.', source: 'curated' },
+        { key: 'health', title: 'Santé', content: 'Demande ta carte européenne.', source: 'ai' },
+      ],
       tips: [],
-      keySteps: [],
+      keySteps: [{ title: 'Logement', description: 'Réserver une chambre', timing: '-2 mois' }],
+      keyStepsSource: 'ai',
       emergencyContacts: {},
       usefulApps: [],
     });
     (tipsService.getTips as jest.Mock).mockResolvedValue({ locale: 'fr', saving: [], cultural: [] });
-    const { findByText, queryByText } = renderWithQuery(<GuideScreen />);
+    const { findByText, queryByText, getAllByTestId } = renderWithQuery(<GuideScreen />);
 
     expect(await findByText(/rédigé avec l'aide de l'IA/)).toBeTruthy();
+    expect(getAllByTestId('ai-badge')).toHaveLength(2);
     await waitFor(() => expect(tipsService.getTips).toHaveBeenCalled());
     expect(queryByText('🌍 Conseils culturels')).toBeNull();
   });
@@ -351,6 +428,51 @@ describe('ProfileScreen', () => {
 
     await waitFor(() => expect(userService.patchMe).toHaveBeenCalledWith({ enableNotifications: false }));
     await waitFor(() => expect(useAuthStore.getState().user?.enableNotifications).toBe(false));
+  });
+
+  it('shows French as the content language when the profile has none', () => {
+    const { getByRole } = renderWithQuery(<ProfileScreen />);
+
+    expect(getByRole('radio', { name: 'Français' }).props.accessibilityState.checked).toBe(true);
+    expect(getByRole('radio', { name: 'English' }).props.accessibilityState.checked).toBe(false);
+  });
+
+  it('saves the content language and reloads the content in that language', async () => {
+    (userService.patchMe as jest.Mock).mockResolvedValue({ ...user, locale: 'en-GB' });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+    const { getByRole } = render(
+      <QueryClientProvider client={queryClient}>
+        <ProfileScreen />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.press(getByRole('radio', { name: 'English' }));
+
+    await waitFor(() => expect(useAuthStore.getState().user?.locale).toBe('en-GB'));
+    expect(userService.patchMe).toHaveBeenCalledWith({ locale: 'en-GB' });
+    for (const key of ['guide', 'tips', 'daily-tip', 'departure-plan', 'checklist', 'timeline', 'progress']) {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: [key] });
+    }
+  });
+
+  it('does not call the API for the content language already selected', () => {
+    const { getByRole } = renderWithQuery(<ProfileScreen />);
+
+    fireEvent.press(getByRole('radio', { name: 'Français' }));
+
+    expect(userService.patchMe).not.toHaveBeenCalled();
+  });
+
+  it('shows an error when the content language cannot be saved', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    (userService.patchMe as jest.Mock).mockRejectedValue(new Error('boom'));
+    const { getByRole } = renderWithQuery(<ProfileScreen />);
+
+    fireEvent.press(getByRole('radio', { name: 'Español' }));
+
+    await waitFor(() => expect(alert).toHaveBeenCalledWith('Erreur', expect.any(String)));
+    expect(useAuthStore.getState().user?.locale).toBeNull();
   });
 });
 

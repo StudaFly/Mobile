@@ -12,8 +12,8 @@ import { useActiveDestination } from '@/features/mobility';
 import type { B2CNavigationProp } from '@/navigation/types';
 import { AiContentNotice } from '@/features/guide/components/AiContentNotice';
 import { DepartureStep } from '../components/DepartureStep';
-import { useCheckedSteps } from '../hooks/useCheckedSteps';
 import { useJourJ } from '../hooks/useJourJ';
+import { useToggleDepartureStep } from '../hooks/useToggleDepartureStep';
 import { useNow } from '../hooks/useNow';
 import { Icon } from '@/design-system/primitives/Icon';
 import {
@@ -27,9 +27,9 @@ import {
 
 export function JourJScreen() {
   const navigation = useNavigation<B2CNavigationProp>();
-  const { data: plan, mobility, isLoading, isError, error, refetch, isRefetching } = useJourJ();
+  const { data: plan, mobility, premium, isLoading, isError, error, refetch, isRefetching } = useJourJ();
   const { data: destination } = useActiveDestination();
-  const { checked, toggle } = useCheckedSteps(mobility?.id);
+  const toggle = useToggleDepartureStep(mobility?.id);
   const now = useNow();
 
   const header = (
@@ -66,6 +66,28 @@ export function JourJScreen() {
     );
   }
 
+  if (!premium) {
+    return (
+      <ScreenWrapper style={styles.screen}>
+        {header}
+        <View style={styles.list}>
+          <View style={styles.locked}>
+            <Icon name="Lock" size={24} color={colors.gold} />
+            <Text variant="heading3" style={styles.lockedTitle} accessibilityRole="header">
+              Le Mode Jour J fait partie de Premium
+            </Text>
+            <Text variant="body" style={styles.lockedText}>
+              Un plan heure par heure pour tes 48 dernières heures avant le départ, adapté à ta destination.
+            </Text>
+            <View style={styles.lockedBadge}>
+              <Text variant="caption" style={styles.lockedBadgeText}>Disponible avec Premium</Text>
+            </View>
+          </View>
+        </View>
+      </ScreenWrapper>
+    );
+  }
+
   if (isLoading) {
     return (
       <ScreenWrapper style={styles.screen}>
@@ -93,7 +115,7 @@ export function JourJScreen() {
     );
   }
 
-  const done = plan.steps.filter((step) => checked.has(step.id)).length;
+  const done = plan.steps.filter((step) => step.checked).length;
   const percent = plan.steps.length ? Math.round((done / plan.steps.length) * 100) : 0;
   const daysLeft = daysUntilDeparture(plan.departureAt, now);
   const departed = hasDeparted(plan.departureAt, now);
@@ -134,6 +156,11 @@ export function JourJScreen() {
           </View>
         </View>
         <AiContentNotice source={plan.source} />
+        {toggle.isError ? (
+          <Text variant="caption" style={styles.toggleError} accessibilityRole="alert">
+            {getApiErrorMessage(toggle.error, "Impossible d'enregistrer cette étape. Réessaie.")}
+          </Text>
+        ) : null}
 
         {groupSteps(plan.steps, now).map((group) => (
           <View key={group.window} style={styles.group}>
@@ -144,9 +171,9 @@ export function JourJScreen() {
               <DepartureStep
                 key={step.id}
                 step={step}
-                checked={checked.has(step.id)}
+                checked={step.checked}
                 isPast={!departed && isPastStep(step.dueAt, now)}
-                onToggle={toggle}
+                onToggle={() => toggle.mutate({ stepId: step.id, checked: !step.checked })}
               />
             ))}
           </View>
@@ -158,6 +185,7 @@ export function JourJScreen() {
 
 const styles = StyleSheet.create({
   screen: { backgroundColor: colors.bg },
+  toggleError: { color: '#B91C1C' },
   header: {
     backgroundColor: colors.darkBlue,
     flexDirection: 'row',
@@ -187,6 +215,25 @@ const styles = StyleSheet.create({
   previewText: { flex: 1, gap: 2 },
   previewTitle: { color: colors.darkBlue },
   previewCaption: { color: '#374151' },
+  locked: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.white,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+  },
+  lockedTitle: { color: colors.darkBlue, textAlign: 'center' },
+  lockedText: { color: '#4B5563', textAlign: 'center' },
+  lockedBadge: {
+    marginTop: spacing.xs,
+    backgroundColor: '#FFFBEB',
+    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderRadius: radii.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  lockedBadgeText: { color: '#92400E', fontWeight: '600' },
   group: { gap: spacing.sm },
   groupTitle: { color: colors.darkBlue },
 });

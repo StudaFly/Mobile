@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
   card: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.sm },
   title: { color: colors.darkBlue },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
   categoryRow: { flexDirection: 'row', justifyContent: 'space-between' },
   input: { minHeight: 80, borderWidth: 1, borderColor: colors.blue, borderRadius: radii.md, padding: spacing.sm, textAlignVertical: 'top' },
   note: { backgroundColor: colors.bg, borderRadius: radii.md, padding: spacing.sm, gap: 2 },

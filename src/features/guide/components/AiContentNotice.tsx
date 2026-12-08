@@ -21,5 +21,5 @@ export function AiContentNotice({ source }: { source?: GuideSource | DeparturePl
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  text: { color: '#6B7280', flex: 1 },
+  text: { color: colors.textMuted, flex: 1 },
 });

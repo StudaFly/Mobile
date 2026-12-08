@@ -9,6 +9,7 @@ export interface DeparturePlanStep {
   category: TaskCategory;
   hoursBeforeDeparture: number;
   dueAt: string;
+  checked: boolean;
 }
 
 export interface DeparturePlan {

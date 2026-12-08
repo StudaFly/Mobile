@@ -11,6 +11,7 @@ import type { B2CNavigationProp } from '@/navigation/types';
 import { useDestinationTips } from '@/features/guide';
 import { useBudget } from '../hooks/useBudget';
 import { SavingTipCard } from '../components/SavingTipCard';
+import { PremiumAiHint } from '@/features/guide/components/PremiumAiHint';
 import { LifestyleSlider } from '../components/LifestyleSlider';
 import type { BudgetLifestyle } from '../types/budget.types';
 import { BUDGET_CATEGORY_STYLE, BudgetCategoryRow, formatAmount } from '../components/BudgetCategoryRow';
@@ -128,7 +129,7 @@ export function BudgetScreen() {
               <Text variant="body" style={styles.tipText}>💡 {tip}</Text>
             </View>
           ))}
-          <SavingTipCard tips={tips?.saving ?? []} />
+          {tips?.aiLocked ? <PremiumAiHint kind="budget" /> : <SavingTipCard tips={tips?.saving ?? []} />}
           <Text variant="caption" style={styles.disclaimer}>
             Estimation indicative pour un étudiant (colocation ou studio), hors frais de départ.
           </Text>
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
   },
   estimateText: { color: colors.goldLight, fontWeight: '600' },
   selector: { padding: spacing.md, gap: spacing.xs, backgroundColor: colors.bg },
-  updating: { color: '#6B7280', textAlign: 'center' },
+  updating: { color: colors.textMuted, textAlign: 'center' },
   stale: { opacity: 0.6 },
   total: { color: colors.goldLight, fontSize: 34, lineHeight: 42, fontWeight: '700', textAlign: 'center' },
   distribution: {
@@ -184,7 +185,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   tipText: { color: '#4B5563' },
-  disclaimer: { color: '#6B7280', textAlign: 'center', marginTop: spacing.sm },
+  disclaimer: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
   skeletons: { padding: spacing.md, gap: spacing.sm },
   skeletonHeader: { height: 180, borderRadius: radii.lg },
   skeletonItem: { height: 76, borderRadius: radii.lg },

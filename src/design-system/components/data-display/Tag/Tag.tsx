@@ -7,7 +7,7 @@ export type TagCategory = 'admin' | 'finance' | 'housing' | 'health' | 'practica
 
 const categoryColors: Record<TagCategory, string> = {
   admin: colors.blue,
-  finance: colors.gold,
+  finance: colors.goldDark,
   housing: colors.success,
   health: colors.danger,
   practical: colors.warning,

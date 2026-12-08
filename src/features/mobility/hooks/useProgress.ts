@@ -10,5 +10,6 @@ export function useProgress() {
     queryKey: [PROGRESS_QUERY_KEY, mobilityId],
     queryFn: () => mobilityService.getProgress(mobilityId!),
     enabled: !!mobilityId,
+    refetchOnWindowFocus: 'always',
   });
 }

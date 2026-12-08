@@ -17,6 +17,7 @@ const mockUser = {
   avatarEmoji: null,
   phone: null,
   enableNotifications: true,
+  locale: null,
   createdAt: '2024-01-01',
 };
 

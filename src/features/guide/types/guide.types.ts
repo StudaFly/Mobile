@@ -1,7 +1,10 @@
+export type GuidePartSource = 'curated' | 'ai';
+
 export interface GuideSection {
   key: string;
   title: string;
   content: string;
+  source?: GuidePartSource;
 }
 
 export interface GuideStep {
@@ -21,12 +24,15 @@ export interface DestinationGuide {
   sections: GuideSection[];
   tips: string[];
   keySteps: GuideStep[];
+  keyStepsSource?: GuidePartSource | null;
   emergencyContacts: Record<string, string>;
   usefulApps: string[];
+  aiLocked?: boolean;
 }
 
 export interface DestinationTips {
   locale: string;
   saving: string[];
   cultural: string[];
+  aiLocked?: boolean;
 }

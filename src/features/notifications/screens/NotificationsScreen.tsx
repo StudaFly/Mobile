@@ -106,6 +106,6 @@ const styles = StyleSheet.create({
   chipTextActive: { color: colors.white },
   list: { padding: spacing.lg, paddingTop: spacing.sm, flexGrow: 1 },
   separator: { height: spacing.sm },
-  info: { textAlign: 'center', color: '#9CA3AF', marginTop: spacing.xl },
+  info: { textAlign: 'center', color: colors.textMuted, marginTop: spacing.xl },
   markAll: { color: colors.blue },
 });

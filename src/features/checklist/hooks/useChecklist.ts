@@ -12,6 +12,7 @@ export function useChecklist(category?: TaskCategory | 'all') {
     queryKey: [CHECKLIST_QUERY_KEY, mobilityId],
     queryFn: () => checklistService.getTasks(mobilityId!),
     enabled: !!mobilityId,
+    refetchOnWindowFocus: 'always',
   });
 
   const allTasks: Task[] = query.data ?? [];

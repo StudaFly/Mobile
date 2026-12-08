@@ -8,7 +8,7 @@ import { Icon } from '@/design-system/primitives/Icon';
 import { Text } from '@/design-system/primitives/Text';
 import { colors, radii, shadows, spacing } from '@/design-system/tokens';
 import { useReference } from '@/core/reference';
-import { splitName } from '@/features/auth';
+import { splitName, useAiAccess } from '@/features/auth';
 import type { B2CNavigationProp } from '@/navigation/types';
 import { useDashboard } from '../hooks/useDashboard';
 import { useDailyTip } from '../hooks/useDailyTip';
@@ -23,11 +23,12 @@ const QUICK_ACCESS = [
   { key: 'Timeline', label: 'Timeline', iconName: 'Clock', bg: '#EEF2FF' },
   { key: 'Documents', label: 'Documents', iconName: 'FolderOpen', bg: '#F5F3FF' },
   { key: 'Guide', label: 'Guide', iconName: 'Map', bg: '#ECFDF5' },
-  { key: 'JourJ', label: 'Jour J', iconName: 'Rocket', bg: '#FFFBEB' },
+  { key: 'JourJ', label: 'Jour J', iconName: 'Rocket', bg: '#FFFBEB', premium: true },
 ] as const;
 
 export function DashboardScreen() {
   const navigation = useNavigation<B2CNavigationProp>();
+  const premium = useAiAccess();
   const {
     user,
     mobility,
@@ -99,7 +100,7 @@ export function DashboardScreen() {
 
         <View style={styles.body}>
           <SchoolBanner />
-          <DailyTipCard tip={dailyTip?.tip} />
+          <DailyTipCard tip={dailyTip?.tip} locked={dailyTip?.aiLocked} />
           <NextDeadlines
             tasks={nextTasks}
             onPressTask={() => navigation.navigate('Checklist')}
@@ -113,20 +114,24 @@ export function DashboardScreen() {
           <View style={styles.quickSection}>
             <Text variant="heading3" style={styles.sectionTitle} accessibilityRole="header">🔗 Accès rapides</Text>
             <View style={styles.quickGrid}>
-              {QUICK_ACCESS.map((item) => (
-                <TouchableOpacity
-                  key={item.key}
-                  style={styles.quickItem}
-                  onPress={() => navigation.navigate(item.key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.label}
-                >
-                  <View style={[styles.quickIcon, { backgroundColor: item.bg }]}>
-                    <Icon name={item.iconName} size={20} color={colors.darkBlue} />
-                  </View>
-                  <Text variant="bodyMedium" style={styles.quickLabel}>{item.label}</Text>
-                </TouchableOpacity>
-              ))}
+              {QUICK_ACCESS.map((item) => {
+                const starred = 'premium' in item && !premium;
+                return (
+                  <TouchableOpacity
+                    key={item.key}
+                    style={styles.quickItem}
+                    onPress={() => navigation.navigate(item.key)}
+                    accessibilityRole="button"
+                    accessibilityLabel={starred ? `${item.label} (Premium)` : item.label}
+                  >
+                    <View style={[styles.quickIcon, { backgroundColor: item.bg }]}>
+                      <Icon name={item.iconName} size={20} color={colors.darkBlue} />
+                    </View>
+                    <Text variant="bodyMedium" style={styles.quickLabel}>{item.label}</Text>
+                    {starred && <Text style={styles.quickStar}>⭐</Text>}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         </View>
@@ -155,6 +160,7 @@ const styles = StyleSheet.create({
   },
   quickIcon: { width: 40, height: 40, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { color: colors.darkBlue },
+  quickStar: { marginLeft: 'auto', fontSize: 14 },
   skeletons: { padding: spacing.md, gap: spacing.sm },
   skeletonHeader: { height: 180, borderRadius: radii.lg },
   skeletonItem: { height: 72, borderRadius: radii.lg },

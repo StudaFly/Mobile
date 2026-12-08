@@ -11,7 +11,7 @@ interface DepartureStepProps {
   step: DeparturePlanStep;
   checked: boolean;
   isPast: boolean;
-  onToggle: (stepId: string) => void;
+  onToggle: () => void;
 }
 
 export function DepartureStep({ step, checked, isPast, onToggle }: DepartureStepProps) {
@@ -22,7 +22,7 @@ export function DepartureStep({ step, checked, isPast, onToggle }: DepartureStep
   return (
     <TouchableOpacity
       style={[styles.card, overdue && styles.cardOverdue, checked && styles.cardDone]}
-      onPress={() => onToggle(step.id)}
+      onPress={onToggle}
       activeOpacity={0.7}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
@@ -68,13 +68,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   boxChecked: { backgroundColor: colors.success, borderColor: colors.success },
-  boxUnchecked: { borderColor: '#D1D5DB' },
+  boxUnchecked: { borderColor: colors.controlBorder },
   content: { flex: 1, gap: 4 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
   time: { color: colors.blue, fontWeight: '700' },
-  category: { color: '#6B7280' },
+  category: { color: colors.textMuted },
   overdue: { color: '#92400E', fontWeight: '700' },
   title: { color: '#1F2937' },
-  titleDone: { textDecorationLine: 'line-through', color: '#9CA3AF' },
-  description: { color: '#6B7280', lineHeight: 18 },
+  titleDone: { textDecorationLine: 'line-through', color: colors.textMuted },
+  description: { color: colors.textMuted, lineHeight: 18 },
 });

@@ -8,4 +8,10 @@ export const jourjService = {
     const { data } = await apiClient.get<ApiResponse<DeparturePlan>>(ENDPOINTS.MOBILITY_DEPARTURE_PLAN(mobilityId));
     return data.data;
   },
+
+  async setStepChecked(mobilityId: string, stepId: string, checked: boolean): Promise<void> {
+    const url = ENDPOINTS.MOBILITY_DEPARTURE_STEP_CHECK(mobilityId, stepId);
+    if (checked) await apiClient.put(url);
+    else await apiClient.delete(url);
+  },
 };

@@ -1,6 +1,6 @@
 jest.mock('../../../src/core/api/client', () => ({
   __esModule: true,
-  default: { get: jest.fn() },
+  default: { get: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
 
 import apiClient from '../../../src/core/api/client';
@@ -17,6 +17,8 @@ import {
 import type { DeparturePlanStep } from '../../../src/features/jourj/types/jourj.types';
 
 const mockGet = apiClient.get as jest.Mock;
+const mockPut = apiClient.put as jest.Mock;
+const mockDelete = apiClient.delete as jest.Mock;
 const NOW = new Date(2027, 2, 8, 9, 0);
 
 const step = (id: string, dueAt: string): DeparturePlanStep => ({
@@ -26,6 +28,7 @@ const step = (id: string, dueAt: string): DeparturePlanStep => ({
   category: 'practical',
   hoursBeforeDeparture: 0,
   dueAt,
+  checked: false,
 });
 
 describe('jourjService', () => {
@@ -38,6 +41,17 @@ describe('jourjService', () => {
     await expect(jourjService.getDeparturePlan('m1')).resolves.toEqual(plan);
     expect(mockGet).toHaveBeenCalledWith(ENDPOINTS.MOBILITY_DEPARTURE_PLAN('m1'));
     expect(ENDPOINTS.MOBILITY_DEPARTURE_PLAN('m1')).toBe('/mobilities/m1/departure-plan');
+  });
+
+  it('ticks a step with PUT and unticks it with DELETE', async () => {
+    mockPut.mockResolvedValue({ status: 204 });
+    mockDelete.mockResolvedValue({ status: 204 });
+
+    await jourjService.setStepChecked('m1', '2-cc', true);
+    await jourjService.setStepChecked('m1', '2-cc', false);
+
+    expect(mockPut).toHaveBeenCalledWith('/mobilities/m1/departure-plan/checks/2-cc');
+    expect(mockDelete).toHaveBeenCalledWith('/mobilities/m1/departure-plan/checks/2-cc');
   });
 });
 

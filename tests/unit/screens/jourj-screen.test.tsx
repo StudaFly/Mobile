@@ -1,6 +1,6 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders } from 'axios';
 
 jest.mock('expo-secure-store', () => ({
@@ -18,15 +18,16 @@ jest.mock('../../../src/features/mobility/services/mobility.service', () => ({
   mobilityService: { getById: jest.fn(), getDestination: jest.fn() },
 }));
 jest.mock('../../../src/features/jourj/services/jourj.service', () => ({
-  jourjService: { getDeparturePlan: jest.fn() },
+  jourjService: { getDeparturePlan: jest.fn(), setStepChecked: jest.fn() },
 }));
 
 import { mobilityService } from '../../../src/features/mobility/services/mobility.service';
 import { jourjService } from '../../../src/features/jourj/services/jourj.service';
 import { useMobilityStore } from '../../../src/features/mobility/store/mobility.store';
-import { persistentStorage } from '../../../src/core/storage/persistentStorage';
 import { JourJScreen } from '../../../src/features/jourj/screens/JourJScreen';
 import { AI_CONTENT_NOTICE } from '../../../src/features/guide/components/AiContentNotice';
+import { useAuthStore } from '../../../src/features/auth/store/auth.store';
+import type { AuthUser } from '../../../src/features/auth/types/auth.types';
 import type { DeparturePlanStep } from '../../../src/features/jourj/types/jourj.types';
 
 const NOW = new Date(2027, 2, 8, 15, 0);
@@ -39,6 +40,7 @@ const step = (id: string, title: string, hours: number, dueAt: string): Departur
   category: 'admin',
   hoursBeforeDeparture: hours,
   dueAt,
+  checked: false,
 });
 
 const STEPS = [
@@ -48,13 +50,22 @@ const STEPS = [
   step('3-dd', 'Rejoins ton logement', 0, DEPARTURE_AT),
 ];
 
-const plan = (source: 'ai' | 'template') => ({
+const plan = (source: 'ai' | 'template', ticked: string[] = []) => ({
   locale: 'fr',
   source,
   departureDate: '2027-03-10',
   departureAt: DEPARTURE_AT,
-  steps: STEPS,
+  steps: STEPS.map((s) => ({ ...s, checked: ticked.includes(s.id) })),
 });
+
+const BAGS = 'Termine tes bagages, mar. 9 mars · 12h00';
+
+function setPremium(active: boolean) {
+  useAuthStore.getState().setUser(
+    { id: 'u1', premium: { active, source: active ? 'organization' : null, until: null } } as AuthUser,
+    'token',
+  );
+}
 
 function renderScreen() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -86,12 +97,13 @@ beforeEach(() => {
       'performance',
     ],
   });
-  persistentStorage.clearAll();
+  setPremium(true);
   useMobilityStore.getState().reset();
   useMobilityStore.getState().setActiveMobilityId('m1');
   (mobilityService.getById as jest.Mock).mockResolvedValue({ id: 'm1', destinationId: 'd1' });
   (mobilityService.getDestination as jest.Mock).mockResolvedValue({ id: 'd1', city: 'Lisbonne', country: 'Portugal' });
   (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template'));
+  (jourjService.setStepChecked as jest.Mock).mockResolvedValue(undefined);
 });
 
 afterEach(() => jest.useRealTimers());
@@ -114,18 +126,63 @@ describe('JourJScreen', () => {
     expect(screen.queryByText('Bientôt disponible 🚧')).toBeNull();
   });
 
-  it('counts the ticked steps and keeps them after a restart', async () => {
-    const first = renderScreen();
-    fireEvent.press(await first.findByLabelText('Termine tes bagages, mar. 9 mars · 12h00'));
+  it('saves a tick on the server and counts it at once', async () => {
+    const screen = renderScreen();
+    const box = await screen.findByLabelText(BAGS);
+    (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template', ['2-cc']));
 
-    expect(first.getByText('1 sur 4 étapes faites')).toBeTruthy();
-    expect(first.getByRole('progressbar').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 25 });
-    first.unmount();
+    fireEvent.press(box);
 
-    const again = renderScreen();
-    const checkbox = await again.findByLabelText('Termine tes bagages, mar. 9 mars · 12h00');
-    expect(checkbox.props.accessibilityState).toEqual({ checked: true });
-    expect(again.getByText('1 sur 4 étapes faites')).toBeTruthy();
+    expect(await screen.findByText('1 sur 4 étapes faites')).toBeTruthy();
+    expect(screen.getByLabelText(BAGS).props.accessibilityState).toEqual({ checked: true });
+    expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 25 });
+    expect(jourjService.setStepChecked).toHaveBeenCalledWith('m1', '2-cc', true);
+  });
+
+  it('shows the steps ticked on another device', async () => {
+    (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template', ['2-cc']));
+    const screen = renderScreen();
+
+    expect((await screen.findByLabelText(BAGS)).props.accessibilityState).toEqual({ checked: true });
+    expect(screen.getByText('1 sur 4 étapes faites')).toBeTruthy();
+  });
+
+  it('unticks a step on the server', async () => {
+    (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template', ['2-cc']));
+    const screen = renderScreen();
+    const box = await screen.findByLabelText(BAGS);
+    (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template'));
+
+    fireEvent.press(box);
+
+    expect(await screen.findByText('0 sur 4 étapes faites')).toBeTruthy();
+    expect(jourjService.setStepChecked).toHaveBeenCalledWith('m1', '2-cc', false);
+  });
+
+  it('rolls a tick back when the server refuses it', async () => {
+    (jourjService.setStepChecked as jest.Mock).mockRejectedValue(new Error('offline'));
+    const screen = renderScreen();
+
+    fireEvent.press(await screen.findByLabelText(BAGS));
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByText('offline')).toBeTruthy();
+    expect(screen.getByLabelText(BAGS).props.accessibilityState).toEqual({ checked: false });
+    expect(screen.getByText('0 sur 4 étapes faites')).toBeTruthy();
+  });
+
+  it('picks up the ticks of another device when the app comes back', async () => {
+    const screen = renderScreen();
+    await screen.findByText('0 sur 4 étapes faites');
+    (jourjService.getDeparturePlan as jest.Mock).mockResolvedValue(plan('template', ['0-aa']));
+
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+
+    expect(await screen.findByText('1 sur 4 étapes faites')).toBeTruthy();
+    focusManager.setFocused(undefined);
   });
 
   it('presents the plan as a preview more than 7 days before departure', async () => {
@@ -153,6 +210,20 @@ describe('JourJScreen', () => {
 
     await screen.findByText('0 sur 4 étapes faites');
     expect(screen.queryByText('Échéance passée')).toBeNull();
+  });
+
+  it('presents the Premium mode to a free account without any step', async () => {
+    setPremium(false);
+    const screen = renderScreen();
+
+    expect(await screen.findByRole('header', { name: 'Le Mode Jour J fait partie de Premium' })).toBeTruthy();
+    expect(
+      screen.getByText('Un plan heure par heure pour tes 48 dernières heures avant le départ, adapté à ta destination.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Disponible avec Premium')).toBeTruthy();
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(jourjService.getDeparturePlan).not.toHaveBeenCalled();
   });
 
   it('shows the AI notice only for an AI plan', async () => {

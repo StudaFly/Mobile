@@ -1,6 +1,7 @@
 export { useAuthStore } from './store/auth.store';
 export { useLogin, useOAuthLogin, useRegister } from './hooks/useLogin';
 export { useOnboarding, TOTAL_ONBOARDING_STEPS } from './hooks/useOnboarding';
+export { useAiAccess } from './hooks/useAiAccess';
 export { authService } from './services/auth.service';
 export type { AuthResponse } from './services/auth.service';
 export { userService } from './services/user.service';
@@ -9,6 +10,7 @@ export { logout, clearLocalSession, onBeforeLogout } from './session';
 export { splitName } from './utils';
 export type {
   AuthUser,
+  ContentLocale,
   AccountType,
   OrgRole,
   OrganizationSummary,

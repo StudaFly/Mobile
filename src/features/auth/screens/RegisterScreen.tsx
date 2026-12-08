@@ -15,7 +15,7 @@ import { getApiErrorMessage } from '@/core/api/errors';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
-const DARK_PLACEHOLDER_COLOR = 'rgba(255,255,255,0.55)';
+const DARK_PLACEHOLDER_COLOR = 'rgba(255,255,255,0.7)';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   subtitle: {
-    color: 'rgba(255,255,255,0.65)',
+    color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
   },
   oauthSection: {
@@ -202,14 +202,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.15)',
   },
   dividerText: {
-    color: 'rgba(255,255,255,0.45)',
+    color: 'rgba(255,255,255,0.7)',
   },
   form: {
     gap: spacing.md,
   },
   inputDark: {
     backgroundColor: 'rgba(255,255,255,0.08)',
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.45)',
     color: colors.white,
   },
   switchLink: {
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   switchText: {
-    color: 'rgba(255,255,255,0.55)',
+    color: 'rgba(255,255,255,0.7)',
   },
   switchTextAccent: {
     color: colors.goldLight,

@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md },
   card: { backgroundColor: colors.white, borderRadius: radii.lg, padding: spacing.md, gap: spacing.sm },
   title: { color: colors.darkBlue },
-  muted: { color: '#6B7280' },
+  muted: { color: colors.textMuted },
 });

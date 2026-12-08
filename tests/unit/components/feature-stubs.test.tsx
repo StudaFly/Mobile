@@ -153,6 +153,22 @@ describe('Timeline components with required props render without crashing', () =
     expect(UNSAFE_root).toBeDefined();
   });
 
+  it.each([
+    ['ai', 1],
+    ['template', 0],
+    ['custom', 0],
+    [null, 0],
+  ] as const)('TaskCard and TimelineItem with a %s source show %i AI badge', (source, count) => {
+    const task = { ...mockTask, source };
+    const wrapper = createQueryWrapper();
+    const card = render(<TaskCard task={task} onComplete={jest.fn()} onDelete={jest.fn()} />, { wrapper });
+    expect(card.queryAllByTestId('ai-badge')).toHaveLength(count);
+    card.unmount();
+
+    const item = render(<TimelineItem task={task} isFirst isLast={false} onComplete={jest.fn()} />, { wrapper });
+    expect(item.queryAllByTestId('ai-badge')).toHaveLength(count);
+  });
+
   it('TimelineItem renders', () => {
     const { UNSAFE_root } = render(
       <TimelineItem task={mockTask} isFirst={true} isLast={false} onComplete={jest.fn()} />,
