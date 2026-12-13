@@ -2,8 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import { authService, type AuthResponse } from '../services/auth.service';
 import { appleSignInService, isAppleSignInCancelled } from '../services/appleSignIn.service';
 import { googleSignInService, isGoogleSignInCancelled } from '../services/googleSignIn.service';
+import { isMicrosoftSignInCancelled, microsoftSignInService } from '../services/microsoftSignIn.service';
 import { useAuthStore } from '../store/auth.store';
 import { OAuthProvider } from '../types/auth.types';
+import { getApiErrorCode } from '@/core/api/errors';
 import { secureStorage } from '@/core/storage/secureStorage';
 
 export function useLogin() {
@@ -18,7 +20,21 @@ export function useLogin() {
   });
 }
 
-const MICROSOFT_COMING_SOON = 'La connexion avec Microsoft arrive bientôt.';
+/** School (Entra ID) account whose email domain is not verified: the backend refuses it. */
+export const MICROSOFT_EMAIL_NOT_VERIFIED_MESSAGE =
+  "L'email de ton compte scolaire n'est pas vérifié. Utilise un compte Microsoft personnel ou une autre méthode de connexion.";
+
+async function microsoftOAuthLogin(): Promise<AuthResponse> {
+  const idToken = await microsoftSignInService.getIdToken();
+  try {
+    return await authService.oauthLogin({ provider: 'microsoft', idToken });
+  } catch (err) {
+    if (getApiErrorCode(err) === 'OAUTH_EMAIL_NOT_VERIFIED') {
+      throw new Error(MICROSOFT_EMAIL_NOT_VERIFIED_MESSAGE, { cause: err });
+    }
+    throw err;
+  }
+}
 
 async function oauthSignIn(provider: OAuthProvider): Promise<AuthResponse> {
   switch (provider) {
@@ -27,7 +43,7 @@ async function oauthSignIn(provider: OAuthProvider): Promise<AuthResponse> {
     case 'apple':
       return authService.oauthLogin({ provider, ...(await appleSignInService.getCredential()) });
     case 'microsoft':
-      throw new Error(MICROSOFT_COMING_SOON);
+      return microsoftOAuthLogin();
   }
 }
 
@@ -38,7 +54,7 @@ export const AVAILABLE_OAUTH_PROVIDERS: OAuthProvider[] = (['google', 'apple', '
 
 /** The user closed the provider's sheet: nothing to show. */
 export function isOAuthSignInCancelled(err: unknown): boolean {
-  return isGoogleSignInCancelled(err) || isAppleSignInCancelled(err);
+  return isGoogleSignInCancelled(err) || isAppleSignInCancelled(err) || isMicrosoftSignInCancelled(err);
 }
 
 /**
