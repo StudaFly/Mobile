@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders } from 'axios';
-import { getApiErrorMessage, getApiErrorStatus } from '../../../src/core/api/errors';
+import { getApiErrorCode, getApiErrorMessage, getApiErrorStatus } from '../../../src/core/api/errors';
 
 function axiosError(data?: unknown, status = 400) {
   const config = { headers: new AxiosHeaders() };
@@ -13,6 +13,15 @@ describe('api errors', () => {
     const err = axiosError({ error: { code: 'CONFLICT', message: 'An account with this email already exists' } }, 409);
     expect(getApiErrorMessage(err)).toBe('An account with this email already exists');
     expect(getApiErrorStatus(err)).toBe(409);
+  });
+
+  it('reads the backend error code', () => {
+    expect(getApiErrorCode(axiosError({ error: { code: 'OAUTH_EMAIL_NOT_VERIFIED', message: 'x' } }, 401))).toBe(
+      'OAUTH_EMAIL_NOT_VERIFIED',
+    );
+    expect(getApiErrorCode(axiosError({}))).toBeUndefined();
+    expect(getApiErrorCode(axiosError())).toBeUndefined();
+    expect(getApiErrorCode(new Error('plain'))).toBeUndefined();
   });
 
   it('reports network errors', () => {
