@@ -18,12 +18,29 @@ jest.mock('../../../src/features/auth/services/appleSignIn.service', () => ({
   appleSignInService: { getCredential: jest.fn(), isSupported: jest.fn(() => true) },
   isAppleSignInCancelled: jest.fn(() => false),
 }));
+jest.mock('../../../src/features/auth/services/microsoftSignIn.service', () => {
+  class MicrosoftSignInCancelledError extends Error {}
+  return {
+    MicrosoftSignInCancelledError,
+    microsoftSignInService: { getIdToken: jest.fn() },
+    isMicrosoftSignInCancelled: (err: unknown) => err instanceof MicrosoftSignInCancelledError,
+  };
+});
 
+import { AxiosError, AxiosHeaders } from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import { useOAuthLogin } from '../../../src/features/auth/hooks/useLogin';
+import {
+  MICROSOFT_EMAIL_NOT_VERIFIED_MESSAGE,
+  isOAuthSignInCancelled,
+  useOAuthLogin,
+} from '../../../src/features/auth/hooks/useLogin';
 import { authService } from '../../../src/features/auth/services/auth.service';
 import { googleSignInService } from '../../../src/features/auth/services/googleSignIn.service';
 import { appleSignInService } from '../../../src/features/auth/services/appleSignIn.service';
+import {
+  MicrosoftSignInCancelledError,
+  microsoftSignInService,
+} from '../../../src/features/auth/services/microsoftSignIn.service';
 import { useAuthStore } from '../../../src/features/auth/store/auth.store';
 import type { AuthUser } from '../../../src/features/auth/types/auth.types';
 
@@ -52,6 +69,18 @@ const mockGetIdToken = googleSignInService.getIdToken as jest.Mock;
 const mockOAuthLogin = authService.oauthLogin as jest.Mock;
 const mockGetAppleCredential = appleSignInService.getCredential as jest.Mock;
 const appleCredential = { idToken: 'apple-id-token', authorizationCode: 'apple-code', nonce: 'raw-nonce' };
+const mockGetMicrosoftIdToken = microsoftSignInService.getIdToken as jest.Mock;
+
+function apiError(status: number, code: string, message: string) {
+  const config = { headers: new AxiosHeaders() };
+  return new AxiosError(String(status), 'ERR', config, null, {
+    data: { error: { code, message } },
+    status,
+    statusText: '',
+    headers: {},
+    config,
+  });
+}
 
 function renderOAuthLogin() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
@@ -140,7 +169,38 @@ describe('useOAuthLogin', () => {
     expect(mockOAuthLogin).not.toHaveBeenCalled();
   });
 
-  it('announces microsoft as coming soon', async () => {
+  it('sends the Microsoft ID token and signs an existing user into the app', async () => {
+    mockGetMicrosoftIdToken.mockResolvedValue('microsoft-id-token');
+    mockOAuthLogin.mockResolvedValue({ user, accessToken: 'a', refreshToken: 'r', isNewUser: false });
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('microsoft');
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(mockOAuthLogin).toHaveBeenCalledWith({ provider: 'microsoft', idToken: 'microsoft-id-token' });
+    expect(mockGetIdToken).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+  });
+
+  it('keeps a new Microsoft user pending for the onboarding', async () => {
+    mockGetMicrosoftIdToken.mockResolvedValue('microsoft-id-token');
+    mockOAuthLogin.mockResolvedValue({ user, accessToken: 'a', refreshToken: 'r', isNewUser: true });
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('microsoft');
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const state = useAuthStore.getState();
+    expect(state.isAuthenticated).toBe(false);
+    expect(state.pendingUser?.id).toBe('u1');
+  });
+
+  it('treats a closed Microsoft page as a silent cancellation', async () => {
+    mockGetMicrosoftIdToken.mockRejectedValue(new MicrosoftSignInCancelledError());
     const { result } = renderOAuthLogin();
 
     await act(async () => {
@@ -148,8 +208,41 @@ describe('useOAuthLogin', () => {
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
 
-    expect(result.current.error?.message).toContain('arrive bientôt');
-    expect(mockGetIdToken).not.toHaveBeenCalled();
+    // The screens hide cancelled sign-ins.
+    expect(isOAuthSignInCancelled(result.current.error)).toBe(true);
     expect(mockOAuthLogin).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('explains a school account whose email is not verified', async () => {
+    mockGetMicrosoftIdToken.mockResolvedValue('microsoft-id-token');
+    mockOAuthLogin.mockRejectedValue(
+      apiError(401, 'OAUTH_EMAIL_NOT_VERIFIED', 'The email address of this Microsoft account is not verified'),
+    );
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('microsoft');
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error?.message).toBe(MICROSOFT_EMAIL_NOT_VERIFIED_MESSAGE);
+    expect(MICROSOFT_EMAIL_NOT_VERIFIED_MESSAGE).toContain('compte scolaire');
+    expect(isOAuthSignInCancelled(result.current.error)).toBe(false);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+  });
+
+  it('passes other Microsoft API errors through', async () => {
+    const error = apiError(401, 'UNAUTHORIZED', 'Invalid Microsoft token');
+    mockGetMicrosoftIdToken.mockResolvedValue('microsoft-id-token');
+    mockOAuthLogin.mockRejectedValue(error);
+    const { result } = renderOAuthLogin();
+
+    await act(async () => {
+      result.current.mutate('microsoft');
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toBe(error);
   });
 });

@@ -7,6 +7,11 @@ interface ApiErrorBody {
   };
 }
 
+/** Machine-readable code of a backend error ({"error": {"code"}}), e.g. "OAUTH_EMAIL_NOT_VERIFIED". */
+export function getApiErrorCode(err: unknown): string | undefined {
+  return axios.isAxiosError<ApiErrorBody>(err) ? err.response?.data?.error?.code : undefined;
+}
+
 export function getApiErrorStatus(err: unknown): number | undefined {
   return axios.isAxiosError(err) ? err.response?.status : undefined;
 }
